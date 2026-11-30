@@ -2,6 +2,16 @@ url: https://jorgedelro.github.io/trainingmodels/
 template:
   bootstrap: 5
 
+# The app is deployed by .github/workflows/shinylive.yaml to app/ on the
+# gh-pages branch (DECISIONS.md, A-013).
+navbar:
+  structure:
+    left: [intro, reference, articles, app, news]
+  components:
+    app:
+      text: App
+      href: https://jorgedelro.github.io/trainingmodels/app/
+
 reference:
 - title: Daily series
   desc: Build and inspect the daily training-load calendar.
@@ -25,6 +35,10 @@ reference:
   - session_response
   - constant_training
   - half_life
+- title: Teaching app
+  desc: The app "Response to a single session", run locally.
+  contents:
+  - run_app
 
 # Articles: one article per method (DECISIONS.md, D-006).
 articles:

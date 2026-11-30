@@ -192,6 +192,11 @@ true parameters.
 
 ## Collecting your own data
 
+This guidance combines the advice of Clarke & Skiba (2013) on testing with
+the conventions of this package (how rest days, missing days and same-day
+tests are handled). It is practical guidance for data that the package can
+use, not a validated protocol.
+
 * **Record every day.** Write down the load of every session, and record
   rest days as load 0. A day you did not record is not the same as a rest
   day: leave it empty and use `gaps = "missing"`.
@@ -202,8 +207,8 @@ true parameters.
   be collected in the same way in any sport.
 * **Test often.** Choose one performance test and repeat it as often as you
   can, through every phase of training, including periods of reduced
-  training and breaks. More tests give more information than a better fit
-  to fewer tests.
+  training, and as soon as training resumes after a break. More tests give
+  more information than a better fit to fewer tests.
 * **Test the same way every time.** Do the test with maximal effort, and
   keep the conditions (time of day, warm-up, equipment, environment) as
   consistent as possible.

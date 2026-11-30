@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="index.html">trainingmodels</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -17,6 +17,7 @@
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="reference/index.html">Reference</a></li>
 <li class="nav-item"><a class="nav-link" href="articles/index.html">Articles</a></li>
+<li class="nav-item"><a class="nav-link" href="https://jorgedelro.github.io/trainingmodels/app/">App</a></li>
 <li class="nav-item"><a class="nav-link" href="news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="search.json"></form></li>
@@ -30,7 +31,7 @@
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Design decisions</h1>
-      <small class="dont-index">Source: <a href="https://github.com/JorgeDelro/trainingmodels/blob/v0.0.3/DECISIONS.md" class="external-link"><code>DECISIONS.md</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/JorgeDelro/trainingmodels/blob/main/DECISIONS.md" class="external-link"><code>DECISIONS.md</code></a></small>
     </div>
 
 <div id="design-decisions" class="section level1">
@@ -64,6 +65,11 @@
 <li>D-024 (2026-11-27) Half-life (tau x ln 2) is shown in printed output next to each time constant. Function arguments are always time constants, never half-lives. Closes P-010.</li>
 <li>D-025 (2026-11-27) Initial fitness and fatigue are 0 by default and can be set by the user in simulation. Fitting (0.1.0) will keep them fixed at 0 in its first version, documented as a limitation. Closes P-013.</li>
 <li>D-026 (2026-11-27) Characteristic times are named in words: <code>time_to_recover</code> and <code>time_to_peak</code> (single session, M-05), <code>time_of_minimum</code> (constant daily training, M-04). They are NA, with the reason stated in the help, when they do not exist. No function or argument is named <code>t_n</code>. Closes the naming question of MODELS.md, M-05.</li>
+<li>D-027 (2026-11-30) Every fit reports trivial comparators (mean of the observed performance, straight line in time) and they cannot be hidden. Closes P-008.</li>
+<li>D-028 (2026-11-30) Fit output shows the response to a single session before the parameter table. Closes P-009.</li>
+<li>D-029 (2026-11-30) The user must declare whether a higher performance value is better or worse. There is no default. Closes P-011.</li>
+<li>D-030 (2026-11-30) Two simulated example datasets, labelled as simulated: one with frequent tests, modelled on Busso &amp; Chalencon 2023 (about 100 tests in two seasons), and one with few tests, modelled on Clarke &amp; Skiba 2013 (9 tests in 166 days). Extends D-014.</li>
+<li>D-031 (2026-11-30) The app is published as a Shinylive static site (public URL, main route) and can also be run locally from R. A proof of concept is built before 0.1.0. Closes P-003.</li>
 </ul></div>
 <div class="section level2">
 <h2 id="proposed-architecture-awaiting-author-approval">Proposed (architecture, awaiting author approval)<a class="anchor" aria-label="anchor" href="#proposed-architecture-awaiting-author-approval"></a></h2>
@@ -78,20 +84,21 @@
 <li>A-010 The core has no dependencies beyond base R, so that it can run in the browser (Shinylive).</li>
 <li>A-011 Every function that takes a daily_load validates it first with one internal validator, and returns a plain data frame with one row per row of the input, in the same order (athlete, date, load, then results).</li>
 <li>A-012 Simulations return a data frame subclass with a print method whose header shows the model, the timing convention (D-012), the parameters and the half-lives. This is the one exception to “plain data frame” in A-011.</li>
+<li>A-013 The package reaches the browser as a WebAssembly binary built by R-universe from the GitHub repository. The app is exported with shinylive::export() in GitHub Actions and deployed to the app/ folder of the existing GitHub Pages site, next to the pkgdown site.</li>
 </ul></div>
 <div class="section level2">
 <h2 id="pending-product-and-domain-author-to-decide">Pending (product and domain, author to decide)<a class="anchor" aria-label="anchor" href="#pending-product-and-domain-author-to-decide"></a></h2>
 <ul><li>P-001 Which outcome students will have for Banister (repeated performance tests or not); whether Banister in the app is simulation plus example data.</li>
 <li>P-002 Closed 2026-11-25: resolved by D-015 to D-017.</li>
-<li>P-003 How students access the app (local R or hosted URL).</li>
-<li>P-004 Language of the theory documentation and of the app interface.</li>
+<li>P-003 Closed 2026-11-30: resolved by D-031.</li>
+<li>P-004 Language of the theory documentation and of the app interface. Still open; the Shinylive proof of concept (0.0.4) is in English.</li>
 <li>P-005 Planned research use in the next six months (JOSS vs JOSE).</li>
 <li>P-006 Closed 2026-11-24: Morton et al. (1990) was read and uses a different timing convention; resolved by D-011 and D-012.</li>
 <li>P-007 Closed 2026-11-27: resolved by D-023.</li>
-<li>P-008 Every fit reports trivial comparators (mean, straight line).</li>
-<li>P-009 Fit output foregrounds the response to a single session (curve, t_n, t_g) over individual parameters.</li>
+<li>P-008 Closed 2026-11-30: resolved by D-027.</li>
+<li>P-009 Closed 2026-11-30: resolved by D-028.</li>
 <li>P-010 Closed 2026-11-27: resolved by D-024.</li>
-<li>P-011 User declares whether higher or lower performance values are better.</li>
+<li>P-011 Closed 2026-11-30: resolved by D-029.</li>
 <li>P-012 App shows the link between EWMA and Banister without gains.</li>
 <li>P-013 Closed 2026-11-27: resolved by D-025.</li>
 <li>P-014 Ask T. Busso for the swimmers’ dataset.</li>

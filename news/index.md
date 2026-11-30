@@ -1,5 +1,25 @@
 # Changelog
 
+## trainingmodels 0.0.4
+
+- New teaching app “Response to a single session”, in `inst/app`:
+  sliders for the parameters of the Banister model (two-component or
+  fitness-only) and the timing convention, the curve of
+  [`session_response()`](https://jorgedelro.github.io/trainingmodels/reference/session_response.md)
+  with `time_to_recover` and `time_to_peak` marked, and its printed
+  summary. Every number comes from
+  [`session_response()`](https://jorgedelro.github.io/trainingmodels/reference/session_response.md).
+  It is published as a Shinylive static site at
+  <https://jorgedelro.github.io/trainingmodels/app/>, as a proof of
+  concept before 0.1.0 (DECISIONS.md, D-031; A-013).
+- New
+  [`run_app()`](https://jorgedelro.github.io/trainingmodels/reference/run_app.md)
+  runs the same app locally. shiny is a suggested package;
+  [`run_app()`](https://jorgedelro.github.io/trainingmodels/reference/run_app.md)
+  gives an error saying how to install it when it is missing.
+- The package is built by R-universe, which also provides the
+  WebAssembly binary used by the app in the browser.
+
 ## trainingmodels 0.0.3
 
 - New

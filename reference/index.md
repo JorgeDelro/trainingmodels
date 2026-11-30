@@ -40,3 +40,10 @@ response to a single session and to constant daily training.
 - [`half_life()`](https://jorgedelro.github.io/trainingmodels/reference/half_life.md)
   [`time_constant()`](https://jorgedelro.github.io/trainingmodels/reference/half_life.md)
   : Convert between time constants and half-lives
+
+## Teaching app
+
+The app “Response to a single session”, run locally.
+
+- [`run_app()`](https://jorgedelro.github.io/trainingmodels/reference/run_app.md)
+  : Run the teaching app

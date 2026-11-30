@@ -4,7 +4,7 @@
 training response used in sport science. The package is
 **experimental**: its interface may still change.
 
-Version 0.0.3 contains:
+Version 0.0.4 contains:
 
 - [`as_daily_load()`](https://jorgedelro.github.io/trainingmodels/reference/as_daily_load.md):
   builds a complete daily calendar of training load from session data,
@@ -25,7 +25,9 @@ Version 0.0.3 contains:
 - [`half_life()`](https://jorgedelro.github.io/trainingmodels/reference/half_life.md)
   and
   [`time_constant()`](https://jorgedelro.github.io/trainingmodels/reference/half_life.md):
-  conversion between time constants and half-lives.
+  conversion between time constants and half-lives;
+- [`run_app()`](https://jorgedelro.github.io/trainingmodels/reference/run_app.md):
+  the teaching app (see below).
 
 The Banister model is simulated, not fitted: estimating its parameters
 from data is planned for version 0.1.0. Acute:chronic workload ratios
@@ -67,6 +69,25 @@ session_response(k1 = 1, tau1 = 45, k2 = 2, tau2 = 15)
 Predicted performance is lowest on day 16; one session lowers
 performance for about 16 days and raises it most after about 40 days.
 
+## Teaching app
+
+The app “Response to a single session” shows the curve,
+`time_to_recover` and `time_to_peak` of
+[`session_response()`](https://jorgedelro.github.io/trainingmodels/reference/session_response.md)
+as the parameters of the Banister model are changed with sliders. It
+runs in the browser, without installing R, at
+<https://jorgedelro.github.io/trainingmodels/app/>. The first load
+downloads R and the package and may take some time. It is a proof of
+concept and is in English.
+
+It can also be run locally; this needs the shiny package:
+
+``` r
+
+# install.packages("shiny")
+trainingmodels::run_app()
+```
+
 Design decisions are recorded in
 [DECISIONS.md](https://jorgedelro.github.io/trainingmodels/DECISIONS.md),
 formulas and their verification in
@@ -82,6 +103,15 @@ The development version can be installed with:
 
 # install.packages("pak")
 pak::pak("JorgeDelro/trainingmodels")
+```
+
+or, as a binary package, from R-universe:
+
+``` r
+
+install.packages("trainingmodels",
+                 repos = c("https://jorgedelro.r-universe.dev",
+                           "https://cloud.r-project.org"))
 ```
 
 ## Contributing

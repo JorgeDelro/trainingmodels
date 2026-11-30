@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">trainingmodels</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -17,6 +17,7 @@
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item"><a class="nav-link" href="../articles/index.html">Articles</a></li>
+<li class="nav-item"><a class="nav-link" href="https://jorgedelro.github.io/trainingmodels/app/">App</a></li>
 <li class="active nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
@@ -30,9 +31,15 @@
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Changelog</h1>
-      <small>Source: <a href="https://github.com/JorgeDelro/trainingmodels/blob/v0.0.3/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
+      <small>Source: <a href="https://github.com/JorgeDelro/trainingmodels/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.4" id="trainingmodels-004">trainingmodels 0.0.4<a class="anchor" aria-label="anchor" href="#trainingmodels-004"></a></h2>
+<ul><li>New teaching app “Response to a single session”, in <code>inst/app</code>: sliders for the parameters of the Banister model (two-component or fitness-only) and the timing convention, the curve of <code><a href="../reference/session_response.html">session_response()</a></code> with <code>time_to_recover</code> and <code>time_to_peak</code> marked, and its printed summary. Every number comes from <code><a href="../reference/session_response.html">session_response()</a></code>. It is published as a Shinylive static site at <a href="https://jorgedelro.github.io/trainingmodels/app/" class="uri">https://jorgedelro.github.io/trainingmodels/app/</a>, as a proof of concept before 0.1.0 (DECISIONS.md, D-031; A-013).</li>
+<li>New <code><a href="../reference/run_app.html">run_app()</a></code> runs the same app locally. shiny is a suggested package; <code><a href="../reference/run_app.html">run_app()</a></code> gives an error saying how to install it when it is missing.</li>
+<li>The package is built by R-universe, which also provides the WebAssembly binary used by the app in the browser.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.3" id="trainingmodels-003">trainingmodels 0.0.3<a class="anchor" aria-label="anchor" href="#trainingmodels-003"></a></h2>
 <ul><li>New <code><a href="../reference/simulate_banister.html">simulate_banister()</a></code> simulates the Banister impulse-response model from a <code>daily_load</code> object and parameters given by the user: fitness, fatigue and predicted performance for every day, within each athlete. The fitness-only model is an option of the same function (DECISIONS.md, D-023). Both timing conventions are offered through <code>same_day_load</code>, with default <code>"exclude"</code> (D-012). Initial fitness and fatigue are 0 by default and can be set (D-025). Missing loads are an error unless <code>missing_load = "zero"</code> (D-016). The result prints its model, convention, parameters and half-lives (A-012).</li>

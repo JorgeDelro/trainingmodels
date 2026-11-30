@@ -97,6 +97,20 @@ reason. Approved entries are decided by the author.
   the reason stated in the help, when they do not exist. No function or
   argument is named `t_n`. Closes the naming question of MODELS.md,
   M-05.
+- D-027 (2026-11-30) Every fit reports trivial comparators (mean of the
+  observed performance, straight line in time) and they cannot be
+  hidden. Closes P-008.
+- D-028 (2026-11-30) Fit output shows the response to a single session
+  before the parameter table. Closes P-009.
+- D-029 (2026-11-30) The user must declare whether a higher performance
+  value is better or worse. There is no default. Closes P-011.
+- D-030 (2026-11-30) Two simulated example datasets, labelled as
+  simulated: one with frequent tests, modelled on Busso & Chalencon 2023
+  (about 100 tests in two seasons), and one with few tests, modelled on
+  Clarke & Skiba 2013 (9 tests in 166 days). Extends D-014.
+- D-031 (2026-11-30) The app is published as a Shinylive static site
+  (public URL, main route) and can also be run locally from R. A proof
+  of concept is built before 0.1.0. Closes P-003.
 
 ## Proposed (architecture, awaiting author approval)
 
@@ -125,6 +139,10 @@ reason. Approved entries are decided by the author.
   whose header shows the model, the timing convention (D-012), the
   parameters and the half-lives. This is the one exception to “plain
   data frame” in A-011.
+- A-013 The package reaches the browser as a WebAssembly binary built by
+  R-universe from the GitHub repository. The app is exported with
+  shinylive::export() in GitHub Actions and deployed to the app/ folder
+  of the existing GitHub Pages site, next to the pkgdown site.
 
 ## Pending (product and domain, author to decide)
 
@@ -132,18 +150,17 @@ reason. Approved entries are decided by the author.
   performance tests or not); whether Banister in the app is simulation
   plus example data.
 - P-002 Closed 2026-11-25: resolved by D-015 to D-017.
-- P-003 How students access the app (local R or hosted URL).
+- P-003 Closed 2026-11-30: resolved by D-031.
 - P-004 Language of the theory documentation and of the app interface.
+  Still open; the Shinylive proof of concept (0.0.4) is in English.
 - P-005 Planned research use in the next six months (JOSS vs JOSE).
 - P-006 Closed 2026-11-24: Morton et al. (1990) was read and uses a
   different timing convention; resolved by D-011 and D-012.
 - P-007 Closed 2026-11-27: resolved by D-023.
-- P-008 Every fit reports trivial comparators (mean, straight line).
-- P-009 Fit output foregrounds the response to a single session (curve,
-  t_n, t_g) over individual parameters.
+- P-008 Closed 2026-11-30: resolved by D-027.
+- P-009 Closed 2026-11-30: resolved by D-028.
 - P-010 Closed 2026-11-27: resolved by D-024.
-- P-011 User declares whether higher or lower performance values are
-  better.
+- P-011 Closed 2026-11-30: resolved by D-029.
 - P-012 App shows the link between EWMA and Banister without gains.
 - P-013 Closed 2026-11-27: resolved by D-025.
 - P-014 Ask T. Busso for the swimmers’ dataset.

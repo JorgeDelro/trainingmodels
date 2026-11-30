@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="index.html">trainingmodels</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -32,6 +32,7 @@
       <ul class="navbar-nav me-auto">
 <li class="nav-item"><a class="nav-link" href="reference/index.html">Reference</a></li>
 <li class="nav-item"><a class="nav-link" href="articles/index.html">Articles</a></li>
+<li class="nav-item"><a class="nav-link" href="https://jorgedelro.github.io/trainingmodels/app/">App</a></li>
 <li class="nav-item"><a class="nav-link" href="news/index.html">Changelog</a></li>
       </ul>
 <ul class="navbar-nav">
@@ -52,7 +53,7 @@
 <!-- badges: start -->
 
 <p><code>trainingmodels</code> provides mathematical models of training load and training response used in sport science. The package is <strong>experimental</strong>: its interface may still change.</p>
-<p>Version 0.0.3 contains:</p>
+<p>Version 0.0.4 contains:</p>
 <ul>
 <li>
 <code><a href="reference/as_daily_load.html">as_daily_load()</a></code>: builds a complete daily calendar of training load from session data, for one or several athletes;</li>
@@ -67,7 +68,9 @@
 <li>
 <code><a href="reference/session_response.html">session_response()</a></code> and <code><a href="reference/constant_training.html">constant_training()</a></code>: response to a single session and to constant daily training;</li>
 <li>
-<code><a href="reference/half_life.html">half_life()</a></code> and <code><a href="reference/half_life.html">time_constant()</a></code>: conversion between time constants and half-lives.</li>
+<code><a href="reference/half_life.html">half_life()</a></code> and <code><a href="reference/half_life.html">time_constant()</a></code>: conversion between time constants and half-lives;</li>
+<li>
+<code><a href="reference/run_app.html">run_app()</a></code>: the teaching app (see below).</li>
 </ul>
 <p>The Banister model is simulated, not fitted: estimating its parameters from data is planned for version 0.1.0. Acute:chronic workload ratios and EWMA-based loads are in the <a href="https://CRAN.R-project.org/package=ACWR" class="external-link">ACWR</a> package, not here.</p>
 <div class="section level2">
@@ -93,15 +96,29 @@
 <span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.min</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">predicted</span><span class="op">)</span></span>
 <span><span class="fu"><a href="reference/session_response.html">session_response</a></span><span class="op">(</span>k1 <span class="op">=</span> <span class="fl">1</span>, tau1 <span class="op">=</span> <span class="fl">45</span>, k2 <span class="op">=</span> <span class="fl">2</span>, tau2 <span class="op">=</span> <span class="fl">15</span><span class="op">)</span></span></code></pre></div>
 <p>Predicted performance is lowest on day 16; one session lowers performance for about 16 days and raises it most after about 40 days.</p>
+</div>
+<div class="section level2">
+<h2 id="teaching-app">Teaching app<a class="anchor" aria-label="anchor" href="#teaching-app"></a>
+</h2>
+<p>The app “Response to a single session” shows the curve, <code>time_to_recover</code> and <code>time_to_peak</code> of <code><a href="reference/session_response.html">session_response()</a></code> as the parameters of the Banister model are changed with sliders. It runs in the browser, without installing R, at <a href="https://jorgedelro.github.io/trainingmodels/app/" class="uri">https://jorgedelro.github.io/trainingmodels/app/</a>. The first load downloads R and the package and may take some time. It is a proof of concept and is in English.</p>
+<p>It can also be run locally; this needs the shiny package:</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># install.packages("shiny")</span></span>
+<span><span class="fu">trainingmodels</span><span class="fu">::</span><span class="fu"><a href="reference/run_app.html">run_app</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <p>Design decisions are recorded in <a href="DECISIONS.html">DECISIONS.md</a>, formulas and their verification in <a href="MODELS.html">MODELS.md</a>, and the use of AI assistance is disclosed in <a href="AI_USAGE.html">AI_USAGE.md</a>.</p>
 </div>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
 <p>The development version can be installed with:</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># install.packages("pak")</span></span>
 <span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pak.html" class="external-link">pak</a></span><span class="op">(</span><span class="st">"JorgeDelro/trainingmodels"</span><span class="op">)</span></span></code></pre></div>
+<p>or, as a binary package, from R-universe:</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"trainingmodels"</span>,</span>
+<span>                 repos <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"https://jorgedelro.r-universe.dev"</span>,</span>
+<span>                           <span class="st">"https://cloud.r-project.org"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="contributing">Contributing<a class="anchor" aria-label="anchor" href="#contributing"></a>

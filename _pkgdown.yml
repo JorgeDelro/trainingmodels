@@ -35,6 +35,13 @@ reference:
   - session_response
   - constant_training
   - half_life
+- title: Example data
+  desc: >
+    Simulated datasets modelled on published designs: frequent tests
+    (swimmer) and few tests (cyclist).
+  contents:
+  - swimmer_two_seasons
+  - cyclist_few_tests
 - title: Teaching app
   desc: The app "Response to a single session", run locally.
   contents:
@@ -47,3 +54,4 @@ articles:
   contents:
   - articles/monotony-strain
   - articles/banister-model
+  - articles/example-data

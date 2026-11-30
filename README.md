@@ -8,7 +8,7 @@
 response used in sport science. The package is **experimental**: its
 interface may still change.
 
-Version 0.0.3 contains:
+Version 0.0.4 contains:
 
 * `as_daily_load()`: builds a complete daily calendar of training load from
   session data, for one or several athletes;
@@ -22,7 +22,8 @@ Version 0.0.3 contains:
 * `session_response()` and `constant_training()`: response to a single
   session and to constant daily training;
 * `half_life()` and `time_constant()`: conversion between time constants and
-  half-lives.
+  half-lives;
+* `run_app()`: the teaching app (see below).
 
 The Banister model is simulated, not fitted: estimating its parameters from
 data is planned for version 0.1.0. Acute:chronic workload ratios and EWMA-based loads are in
@@ -61,6 +62,22 @@ session_response(k1 = 1, tau1 = 45, k2 = 2, tau2 = 15)
 Predicted performance is lowest on day 16; one session lowers performance
 for about 16 days and raises it most after about 40 days.
 
+## Teaching app
+
+The app "Response to a single session" shows the curve, `time_to_recover`
+and `time_to_peak` of `session_response()` as the parameters of the Banister
+model are changed with sliders. It runs in the browser, without installing
+R, at <https://jorgedelro.github.io/trainingmodels/app/>. The first load
+downloads R and the package and may take some time. It is a proof of concept
+and is in English.
+
+It can also be run locally; this needs the shiny package:
+
+```r
+# install.packages("shiny")
+trainingmodels::run_app()
+```
+
 Design decisions are recorded in [DECISIONS.md](DECISIONS.md), formulas and
 their verification in [MODELS.md](MODELS.md), and the use of AI assistance is
 disclosed in [AI_USAGE.md](AI_USAGE.md).
@@ -72,6 +89,14 @@ The development version can be installed with:
 ```r
 # install.packages("pak")
 pak::pak("JorgeDelro/trainingmodels")
+```
+
+or, as a binary package, from R-universe:
+
+```r
+install.packages("trainingmodels",
+                 repos = c("https://jorgedelro.r-universe.dev",
+                           "https://cloud.r-project.org"))
 ```
 
 ## Contributing

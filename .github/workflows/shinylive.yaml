@@ -1,0 +1,84 @@
+# Exports the teaching app (inst/app) as a Shinylive static site and deploys
+# it to the app/ folder of the gh-pages branch, next to the pkgdown site
+# (DECISIONS.md, D-031 and A-013).
+#
+# trainingmodels is installed from R-universe, not from the checkout:
+# shinylive::export() reads the Repository field of the installed package
+# and, for an r-universe.dev repository, bundles the WebAssembly binary built
+# there. The app itself is taken from the checkout. R-universe builds main,
+# so the bundled package is the version on main when the workflow runs.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+name: shinylive.yaml
+
+permissions: read-all
+
+jobs:
+  shinylive:
+    runs-on: ubuntu-latest
+    # Non-PR runs of the pkgdown and shinylive workflows share one group, so
+    # their deploys to gh-pages queue instead of running together: the deploy
+    # action force-pushes by default, so two at once could overwrite each
+    # other. Pull requests do not deploy and keep a group per run.
+    concurrency:
+      group: ${{ github.event_name != 'pull_request' && 'gh-pages-deploy' || format('shinylive-{0}', github.run_id) }}
+      cancel-in-progress: false
+    env:
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          packages: any::shiny, any::shinylive
+
+      - name: Install trainingmodels from R-universe
+        run: |
+          install.packages("trainingmodels",
+                           repos = "https://jorgedelro.r-universe.dev")
+          desc <- packageDescription("trainingmodels")
+          cat("trainingmodels", desc$Version, "from", desc$Repository, "\n")
+          if (!identical(desc$Repository, "https://jorgedelro.r-universe.dev")) {
+            stop("trainingmodels was not installed from R-universe.")
+          }
+        shell: Rscript {0}
+
+      - name: Export the app
+        run: |
+          start=$(date +%s)
+          Rscript -e 'options(warn = 1); shinylive::export("inst/app", "_site", quiet = FALSE)' 2>&1 | tee export.log
+          echo "Export took $(( $(date +%s) - start )) seconds."
+          echo "Exported site: $(du -sh _site | cut -f1)"
+          if grep -q "trainingmodels.*not available in Wasm binary repository" export.log ||
+             ! grep -Eq "^(✔|v) trainingmodels +\[" export.log; then
+            echo "::error::The export log does not show trainingmodels being bundled."
+            exit 1
+          fi
+          ls _site/shinylive/webr/packages/trainingmodels/trainingmodels_*.tgz
+
+      - name: Upload the exported site
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v7
+        with:
+          name: shinylive-site
+          path: _site
+
+      - name: Deploy to the app/ folder of GitHub pages 🚀
+        if: github.event_name != 'pull_request'
+        uses: JamesIves/github-pages-deploy-action@d92aa235d04922e8f08b40ce78cc5442fcfbfa2f # v4.8.0
+        with:
+          # clean only acts inside target-folder; the pkgdown site is untouched.
+          clean: true
+          branch: gh-pages
+          folder: _site
+          target-folder: app

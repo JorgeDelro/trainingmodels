@@ -20,9 +20,13 @@ permissions: read-all
 jobs:
   shinylive:
     runs-on: ubuntu-latest
-    # Only restrict concurrency for non-PR jobs
+    # Non-PR runs of the pkgdown and shinylive workflows share one group, so
+    # their deploys to gh-pages queue instead of running together: the deploy
+    # action force-pushes by default, so two at once could overwrite each
+    # other. Pull requests do not deploy and keep a group per run.
     concurrency:
-      group: shinylive-${{ github.event_name != 'pull_request' || github.run_id }}
+      group: ${{ github.event_name != 'pull_request' && 'gh-pages-deploy' || format('shinylive-{0}', github.run_id) }}
+      cancel-in-progress: false
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
     permissions:

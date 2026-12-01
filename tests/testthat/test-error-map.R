@@ -343,6 +343,14 @@ test_that("print gives the threshold, the share inside and the ranges", {
   expect_match(text, "317")
   capture.output(expect_invisible(print(em_cyclist)))
 
+  # The response-time ranges are labelled indicative, never confidence
+  for (quantity in c("time_to_recover", "time_to_peak")) {
+    line <- out[grep(quantity, out)]
+    expect_gte(length(line), 1L)
+    expect_true(all(grepl("indicative", line)), info = quantity)
+    expect_false(any(grepl("confidence", line)), info = quantity)
+  }
+
   fo <- error_map(fit_banister(cyclist, higher_is_better = TRUE,
                                model = "fitness_only"))
   capture.output(expect_invisible(print(fo)))

@@ -81,13 +81,15 @@
 #' It is also refused when all tests have the same performance: the tests show
 #' no variation, so there is nothing to fit.
 #'
+#' @section How well determined is the fit:
+#' Several parameter sets can fit almost equally well (MODELS.md, M-02), so
+#' single parameters may be poorly determined even when the fit is good.
+#' [error_map()] shows the time constants that the data cannot distinguish
+#' from the best fit, and [compare_models()] gives AICc and Akaike weights
+#' of the models of the quality table.
+#'
 #' @section Not done in this version:
-#' * The uncertainty of the estimates is not quantified: there are no
-#'   standard errors, intervals or profiles. Several parameter sets can fit
-#'   almost equally well (MODELS.md, M-02), so single parameters may be
-#'   poorly determined even when the fit is good.
-#' * There is no model selection (for example AICc) between the models of
-#'   the quality table.
+#' * There are no standard errors or profile intervals for the gains.
 #' * There is no validation on data not used for fitting: a good fit does not
 #'   show that the model predicts well.
 #' * The initial state is fixed at 0 (D-025): training before the first day of
@@ -134,7 +136,9 @@
 #'     and `observed`, one row per day of the athlete;
 #'   * `notes`: a character vector, possibly empty;
 #'   * `settings`: a list with `higher_is_better`, `same_day_load`,
-#'     `tau1_range`, `tau2_range`, `n_tests`, `n_days` and `athlete`.
+#'     `tau1_range`, `tau2_range`, `n_tests`, `n_days`, `athlete` and
+#'     `missing_load`. With `fitted`, it holds what [error_map()] and
+#'     [compare_models()] need (A-015).
 #'
 #' @references
 #' Busso T, Chalencon S (2023). Validity and accuracy of impulse-response
@@ -146,7 +150,8 @@
 #' and Performance*, 17, 810-813.
 #'
 #' @seealso [fitted.banister_fit()] and [residuals.banister_fit()] for the
-#'   values on the test days; [simulate_banister()], [session_response()].
+#'   values on the test days; [error_map()] and [compare_models()];
+#'   [simulate_banister()], [session_response()].
 #'   The article "Fitting the Banister model" on the package website.
 #'
 #' @examples
@@ -243,7 +248,8 @@ fit_banister <- function(x, higher_is_better,
     settings = list(higher_is_better = higher_is_better,
                     same_day_load = same_day_load, tau1_range = tau1_range,
                     tau2_range = tau2_range, n_tests = n_tests,
-                    n_days = nrow(x), athlete = x$athlete[1L])
+                    n_days = nrow(x), athlete = x$athlete[1L],
+                    missing_load = missing_load)
   ), class = "banister_fit")
 }
 
@@ -252,8 +258,9 @@ fit_banister <- function(x, higher_is_better,
 #' Prints, in this order (DECISIONS.md, D-039): a data summary (tests, days,
 #' timing convention, direction); the response to a single session; the fit
 #' quality next to the comparators; the parameters with their half-lives and
-#' the search ranges; the notes; and a statement that this version does not
-#' quantify uncertainty.
+#' the search ranges; the notes; and a statement that the fit alone does not
+#' show how well determined the estimates are, pointing to [error_map()] and
+#' [compare_models()] (D-039 as amended).
 #'
 #' @param x A `banister_fit` object, from [fit_banister()].
 #' @param ... Not used.
@@ -323,9 +330,10 @@ print.banister_fit <- function(x, ...) {
     cat("\nNotes:\n")
     cat(paste0("  * ", x$notes), sep = "\n")
   }
-  cat("\nThis version does not quantify the uncertainty of the estimates:",
-      "there are no standard errors or intervals, and other parameter sets",
-      "may fit almost equally well.\n")
+  cat("\nThe fit alone does not show how well determined the estimates are:",
+      "other parameter sets may fit almost equally well. See error_map()",
+      "for the time constants compatible with the data, and",
+      "compare_models() for AICc next to simpler models.\n")
   invisible(x)
 }
 

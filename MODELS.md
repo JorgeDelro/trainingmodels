@@ -559,8 +559,8 @@ fit.
 
 ## M-14 Error map and confidence region
 
-**Status:** `verified` · planned for 0.0.7
-**Author approval:** pending
+**Status:** `verified` · implemented in 0.0.7
+**Author approval:** approved 2026-12-01, with the addition on the ranges of the response times
 
 **Sources:** Vermeire et al. (2022, Fig. 1) for the map; Baty et al. (2015,
 Section 3.5, Eq. 3) for the region. Beale (1960) and Bates & Watts (1988)
@@ -594,6 +594,13 @@ $$
   `time_to_recover` and `time_to_peak` (M-05); their ranges over the region
   are reported next to those of $\tau_1$ and $\tau_2$. A range that reaches
   a search bound is reported as open on that side (D-041).
+- **Package reasoning, not taken from the source.** The ranges of
+  `time_to_recover` and `time_to_peak` are computed with the best-fitting
+  baseline and gains of each pair of time constants inside the region. Other
+  gains that also lie inside the joint region for the same pair are not
+  explored, so these ranges show the variation due to the time constants
+  only. They are indicative and are not confidence intervals for the
+  response times.
 - The estimates of the fit always count as inside: the refinement of A-014
   can give an RSS slightly below the best grid value.
 - Fitness-only model: the same along $\tau_1$ only.
@@ -619,8 +626,8 @@ of the example datasets, convention "exclude", level 0.95):
 
 ## M-15 Model comparison by AICc
 
-**Status:** `verified` · planned for 0.0.7
-**Author approval:** pending
+**Status:** `verified` · implemented in 0.0.7
+**Author approval:** approved 2026-12-01
 
 **Source:** Busso & Chalencon (2023, Eqs. 20-22).
 

@@ -8,7 +8,7 @@
 response used in sport science. The package is **experimental**: its
 interface may still change.
 
-Version 0.0.4 contains:
+Version 0.0.5 contains:
 
 * `as_daily_load()`: builds a complete daily calendar of training load from
   session data, for one or several athletes;
@@ -23,7 +23,11 @@ Version 0.0.4 contains:
   session and to constant daily training;
 * `half_life()` and `time_constant()`: conversion between time constants and
   half-lives;
-* `run_app()`: the teaching app (see below).
+* `run_app()`: the teaching app (see below);
+* `swimmer_two_seasons` and `cyclist_few_tests`: two **simulated** example
+  datasets, one with frequent tests and one with few tests, modelled on
+  published designs (see the article "Example data and collecting your
+  own").
 
 The Banister model is simulated, not fitted: estimating its parameters from
 data is planned for version 0.1.0. Acute:chronic workload ratios and EWMA-based loads are in

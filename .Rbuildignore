@@ -12,3 +12,4 @@
 ^vignettes/articles$
 ^.*\.Rproj$
 ^\.Rproj\.user$
+^data-raw$

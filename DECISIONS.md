@@ -111,6 +111,21 @@ reason. Approved entries are decided by the author.
 - D-031 (2026-11-30) The app is published as a Shinylive static site
   (public URL, main route) and can also be run locally from R. A proof
   of concept is built before 0.1.0. Closes P-003.
+- D-032 (2026-11-30) Load in both example datasets is session RPE x
+  minutes (MODELS.md, M-10), not the load measures of the source
+  articles (weighted swimming kilometres; BikeScore), so that students
+  can collect the same variable in any sport. The help pages state this
+  difference.
+- D-033 (2026-11-30) Noise in `swimmer_two_seasons` is deliberately
+  larger than the reliability of the test in the source study (CV
+  0.40%), calibrated so that the true model has an R2 between 0.3 and
+  0.5, as the mean R2 in that study was 0.29. Noise in
+  `cyclist_few_tests` is low, so that the true model has an R2 above
+  0.95, as in its source (0.98 with 9 tests).
+- D-034 (2026-11-30) Both example datasets are generated under
+  `same_day_load = "exclude"`.
+- D-035 (2026-11-30) One athlete per example dataset; names
+  `swimmer_two_seasons` and `cyclist_few_tests`.
 
 ## Proposed (architecture, awaiting author approval)
 

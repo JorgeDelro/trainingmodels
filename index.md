@@ -4,7 +4,7 @@
 training response used in sport science. The package is
 **experimental**: its interface may still change.
 
-Version 0.0.4 contains:
+Version 0.0.5 contains:
 
 - [`as_daily_load()`](https://jorgedelro.github.io/trainingmodels/reference/as_daily_load.md):
   builds a complete daily calendar of training load from session data,
@@ -27,7 +27,11 @@ Version 0.0.4 contains:
   [`time_constant()`](https://jorgedelro.github.io/trainingmodels/reference/half_life.md):
   conversion between time constants and half-lives;
 - [`run_app()`](https://jorgedelro.github.io/trainingmodels/reference/run_app.md):
-  the teaching app (see below).
+  the teaching app (see below);
+- `swimmer_two_seasons` and `cyclist_few_tests`: two **simulated**
+  example datasets, one with frequent tests and one with few tests,
+  modelled on published designs (see the article “Example data and
+  collecting your own”).
 
 The Banister model is simulated, not fitted: estimating its parameters
 from data is planned for version 0.1.0. Acute:chronic workload ratios

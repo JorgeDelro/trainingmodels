@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="index.html">trainingmodels</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.4</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.5</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -31,7 +31,7 @@
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Design decisions</h1>
-      <small class="dont-index">Source: <a href="https://github.com/JorgeDelro/trainingmodels/blob/v0.0.4/DECISIONS.md" class="external-link"><code>DECISIONS.md</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/JorgeDelro/trainingmodels/blob/main/DECISIONS.md" class="external-link"><code>DECISIONS.md</code></a></small>
     </div>
 
 <div id="design-decisions" class="section level1">
@@ -70,6 +70,10 @@
 <li>D-029 (2026-11-30) The user must declare whether a higher performance value is better or worse. There is no default. Closes P-011.</li>
 <li>D-030 (2026-11-30) Two simulated example datasets, labelled as simulated: one with frequent tests, modelled on Busso &amp; Chalencon 2023 (about 100 tests in two seasons), and one with few tests, modelled on Clarke &amp; Skiba 2013 (9 tests in 166 days). Extends D-014.</li>
 <li>D-031 (2026-11-30) The app is published as a Shinylive static site (public URL, main route) and can also be run locally from R. A proof of concept is built before 0.1.0. Closes P-003.</li>
+<li>D-032 (2026-11-30) Load in both example datasets is session RPE x minutes (MODELS.md, M-10), not the load measures of the source articles (weighted swimming kilometres; BikeScore), so that students can collect the same variable in any sport. The help pages state this difference.</li>
+<li>D-033 (2026-11-30) Noise in <code>swimmer_two_seasons</code> is deliberately larger than the reliability of the test in the source study (CV 0.40%), calibrated so that the true model has an R2 between 0.3 and 0.5, as the mean R2 in that study was 0.29. Noise in <code>cyclist_few_tests</code> is low, so that the true model has an R2 above 0.95, as in its source (0.98 with 9 tests).</li>
+<li>D-034 (2026-11-30) Both example datasets are generated under <code>same_day_load = "exclude"</code>.</li>
+<li>D-035 (2026-11-30) One athlete per example dataset; names <code>swimmer_two_seasons</code> and <code>cyclist_few_tests</code>.</li>
 </ul></div>
 <div class="section level2">
 <h2 id="proposed-architecture-awaiting-author-approval">Proposed (architecture, awaiting author approval)<a class="anchor" aria-label="anchor" href="#proposed-architecture-awaiting-author-approval"></a></h2>

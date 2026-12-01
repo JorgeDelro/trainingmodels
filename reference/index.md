@@ -41,6 +41,16 @@ response to a single session and to constant daily training.
   [`time_constant()`](https://jorgedelro.github.io/trainingmodels/reference/half_life.md)
   : Convert between time constants and half-lives
 
+## Example data
+
+Simulated datasets modelled on published designs: frequent tests
+(swimmer) and few tests (cyclist).
+
+- [`swimmer_two_seasons`](https://jorgedelro.github.io/trainingmodels/reference/swimmer_two_seasons.md)
+  : Simulated swimmer: frequent tests over two seasons
+- [`cyclist_few_tests`](https://jorgedelro.github.io/trainingmodels/reference/cyclist_few_tests.md)
+  : Simulated cyclist: few tests over 166 days
+
 ## Teaching app
 
 The app “Response to a single session”, run locally.

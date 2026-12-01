@@ -1,5 +1,20 @@
 # Changelog
 
+## trainingmodels 0.0.5
+
+- Two simulated example datasets, labelled as simulated (DECISIONS.md,
+  D-030, D-032 to D-035): `swimmer_two_seasons`, one swimmer over 61
+  weeks with 106 tests, modelled on the design of Busso & Chalencon
+  (2023), and `cyclist_few_tests`, one cyclist over 166 days with 9
+  tests, modelled on the example of Clarke & Skiba (2013). Each has one
+  row per day with `date`, `rpe`, `duration`, `load` (session RPE x
+  minutes) and `performance`, and stores the true parameters, the noise
+  SD and the seed in the attribute `"truth"`. The scripts that generate
+  them are in `data-raw/` in the source repository.
+- New article “Example data and collecting your own”: the data format,
+  how the source studies collected their data, what the two datasets
+  show, and what to collect. No model is fitted.
+
 ## trainingmodels 0.0.4
 
 - New teaching app “Response to a single session”, in `inst/app`:

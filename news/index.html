@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">trainingmodels</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.4</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.5</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -31,9 +31,14 @@
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Changelog</h1>
-      <small>Source: <a href="https://github.com/JorgeDelro/trainingmodels/blob/v0.0.4/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
+      <small>Source: <a href="https://github.com/JorgeDelro/trainingmodels/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.5" id="trainingmodels-005">trainingmodels 0.0.5<a class="anchor" aria-label="anchor" href="#trainingmodels-005"></a></h2>
+<ul><li>Two simulated example datasets, labelled as simulated (DECISIONS.md, D-030, D-032 to D-035): <code>swimmer_two_seasons</code>, one swimmer over 61 weeks with 106 tests, modelled on the design of Busso &amp; Chalencon (2023), and <code>cyclist_few_tests</code>, one cyclist over 166 days with 9 tests, modelled on the example of Clarke &amp; Skiba (2013). Each has one row per day with <code>date</code>, <code>rpe</code>, <code>duration</code>, <code>load</code> (session RPE x minutes) and <code>performance</code>, and stores the true parameters, the noise SD and the seed in the attribute <code>"truth"</code>. The scripts that generate them are in <code>data-raw/</code> in the source repository.</li>
+<li>New article “Example data and collecting your own”: the data format, how the source studies collected their data, what the two datasets show, and what to collect. No model is fitted.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.4" id="trainingmodels-004">trainingmodels 0.0.4<a class="anchor" aria-label="anchor" href="#trainingmodels-004"></a></h2>
 <ul><li>New teaching app “Response to a single session”, in <code>inst/app</code>: sliders for the parameters of the Banister model (two-component or fitness-only) and the timing convention, the curve of <code><a href="../reference/session_response.html">session_response()</a></code> with <code>time_to_recover</code> and <code>time_to_peak</code> marked, and its printed summary. Every number comes from <code><a href="../reference/session_response.html">session_response()</a></code>. It is published as a Shinylive static site at <a href="https://jorgedelro.github.io/trainingmodels/app/" class="uri">https://jorgedelro.github.io/trainingmodels/app/</a>, as a proof of concept before 0.1.0 (DECISIONS.md, D-031; A-013).</li>

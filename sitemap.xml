@@ -8,6 +8,7 @@
 <url><loc>https://jorgedelro.github.io/trainingmodels/LICENSE.html</loc></url>
 <url><loc>https://jorgedelro.github.io/trainingmodels/MODELS.html</loc></url>
 <url><loc>https://jorgedelro.github.io/trainingmodels/articles/banister-model.html</loc></url>
+<url><loc>https://jorgedelro.github.io/trainingmodels/articles/example-data.html</loc></url>
 <url><loc>https://jorgedelro.github.io/trainingmodels/articles/index.html</loc></url>
 <url><loc>https://jorgedelro.github.io/trainingmodels/articles/monotony-strain.html</loc></url>
 <url><loc>https://jorgedelro.github.io/trainingmodels/authors.html</loc></url>
@@ -15,6 +16,7 @@
 <url><loc>https://jorgedelro.github.io/trainingmodels/news/index.html</loc></url>
 <url><loc>https://jorgedelro.github.io/trainingmodels/reference/as_daily_load.html</loc></url>
 <url><loc>https://jorgedelro.github.io/trainingmodels/reference/constant_training.html</loc></url>
+<url><loc>https://jorgedelro.github.io/trainingmodels/reference/cyclist_few_tests.html</loc></url>
 <url><loc>https://jorgedelro.github.io/trainingmodels/reference/half_life.html</loc></url>
 <url><loc>https://jorgedelro.github.io/trainingmodels/reference/index.html</loc></url>
 <url><loc>https://jorgedelro.github.io/trainingmodels/reference/monotony_strain.html</loc></url>
@@ -26,5 +28,6 @@
 <url><loc>https://jorgedelro.github.io/trainingmodels/reference/simulate_banister.html</loc></url>
 <url><loc>https://jorgedelro.github.io/trainingmodels/reference/srpe_load.html</loc></url>
 <url><loc>https://jorgedelro.github.io/trainingmodels/reference/summary.daily_load.html</loc></url>
+<url><loc>https://jorgedelro.github.io/trainingmodels/reference/swimmer_two_seasons.html</loc></url>
 </urlset>
 

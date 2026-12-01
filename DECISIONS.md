@@ -116,6 +116,24 @@ reason. Approved entries are decided by the author.
   `same_day_load = "exclude"`.
 - D-035 (2026-11-30) One athlete per example dataset; names
   `swimmer_two_seasons` and `cyclist_few_tests`.
+- D-036 (2026-12-01) Time constants are searched within tau1 in [10, 100]
+  and tau2 in [1, 30] days by default, with tau2 < tau1; the user can change
+  the ranges. The ranges used are always printed, and a note is given when
+  the solution lies on a bound.
+- D-037 (2026-12-01) Gains are not constrained to be positive. A negative
+  gain is reported as estimated, with a note that the result cannot be read
+  as fitness or fatigue.
+- D-038 (2026-12-01) A fit is refused when the number of tests is below the
+  number of parameters plus one (6 for the two-component model, 4 for
+  fitness-only). A note is given below 15 tests. The value 15 (three tests
+  per parameter of the two-component model) is a practical rule of this
+  package, not a published threshold, and the help says so.
+- D-039 (2026-12-01) Printed fit output, in this order: data summary (tests,
+  days, convention, direction); response to a single session; fit quality
+  next to the comparators; parameters with half-lives; notes; and a fixed
+  statement that this version does not quantify uncertainty. When lower
+  values are better, the model is fitted in the original units and the
+  output speaks of improving and worsening performance.
 
 ## Proposed (architecture, awaiting author approval)
 - A-001 One daily-series class as the single entry point: validates input,
@@ -144,6 +162,10 @@ reason. Approved entries are decided by the author.
   R-universe from the GitHub repository. The app is exported with
   shinylive::export() in GitHub Actions and deployed to the app/ folder of
   the existing GitHub Pages site, next to the pkgdown site.
+- A-014 The search is deterministic: a full grid over the time constants
+  (1-day steps) followed by a bounded local refinement around the best grid
+  point. No random starts. Notes about a fit are stored in the object and
+  printed; they are not R warnings.
 
 ## Pending (product and domain, author to decide)
 - P-001 Which outcome students will have for Banister (repeated performance

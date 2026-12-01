@@ -1,0 +1,256 @@
+---
+title: "How well determined is a fit?"
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 5
+)
+```
+
+```{r setup}
+library(trainingmodels)
+```
+
+`fit_banister()` returns one set of parameters: the one with the smallest
+residual sum of squares (RSS). It does not say whether other sets fit
+almost as well. This article presents two tools that answer that question
+with the same data as the fit: `error_map()`, which shows the time
+constants the data cannot distinguish from the best fit, and
+`compare_models()`, which weighs the Banister model against simpler models
+by AICc. Both take a fit from `fit_banister()` (DECISIONS.md, A-015).
+
+## Theory
+
+### The error map and its region
+
+For fixed time constants $\tau_1$ and $\tau_2$, the baseline and gains of
+the Banister model are obtained exactly by linear regression (the first
+level of the fit; MODELS.md, M-13). Doing this for every pair of the grid
+searched by the fit gives a map of the smallest RSS attainable with each
+pair (Vermeire et al. 2022, Fig. 1).
+
+Which pairs are compatible with the data? `error_map()` uses Beale's
+criterion as given by Baty et al. (2015, Section 3.5, Eq. 3; MODELS.md,
+M-14): with $n$ tests and $p$ model parameters, a parameter set $\theta$ is
+inside the $100(1 - \alpha)\%$ region when
+
+$$
+\mathrm{RSS}(\theta) < \mathrm{RSS}_{\min}\left(1 + \frac{p}{n - p}\,
+F_{1-\alpha}(p, n - p)\right),
+$$
+
+where $\mathrm{RSS}_{\min}$ is the RSS of the fit and $F_{1-\alpha}$ a
+quantile of the F distribution. The default level is 95% (D-041).
+
+The following points are reasoning of this package, not taken from the
+source:
+
+* Because the map already minimises over baseline and gains, the pairs that
+  satisfy the criterion with $p$ equal to all model parameters (5 for the
+  two-component model) form the projection of the joint region on the plane
+  of the time constants. Baty et al. note that contours that fix the other
+  parameters understate the region.
+* For each pair inside, the baseline and gains of the regression give a
+  time to recover and a time to peak of the response to a single session
+  (M-05). Their ranges over the region are reported as indicative: they are
+  computed with the best-fitting gains of each pair only (see Limitations).
+
+The ranges of $\tau_1$ and $\tau_2$ are the smallest and largest values
+inside the region. A range that reaches a bound of the search is reported
+as open on that side: the data are also compatible with values beyond it.
+
+### Comparison of models by AICc
+
+`compare_models()` follows Busso & Chalencon (2023, Eqs. 20-22; M-15):
+
+$$
+\ln L = -\tfrac{1}{2}\,n\left[\ln(2\pi) + 1 - \ln n + \ln \mathrm{RSS}\right],
+\qquad
+\mathrm{AICc} = 2p - 2\ln L + \frac{2p(p + 1)}{n - p - 1},
+$$
+
+and the Akaike weight of model $i$ is
+$w_i = e^{-\Delta_i/2} / \sum_k e^{-\Delta_k/2}$, with
+$\Delta_i = \mathrm{AICc}_i - \min_k \mathrm{AICc}_k$. The weights add up to
+1 over the models compared. Four models are compared: the two-component
+model, the fitness-only model, a straight line on the day number and the
+mean of the tests. As in the source, $p$ counts the parameters of the model
+only: 5, 3, 2 and 1 (D-042). The more common convention also counts the
+error variance (MODELS.md, discrepancy log, #18). AICc is not defined when
+$n - p - 1 \le 0$, for example for a two-component model fitted to 6 tests.
+
+## Computation
+
+The regions, ranges and AICc values below were reproduced by an independent
+implementation, written separately and run on the same data, as recorded in
+`AI_USAGE.md`. The reference values are part of the package tests.
+
+```{r helpers, include = FALSE}
+# Ranges over the region next to the truth.
+ranges_table <- function(data, em) {
+  p <- attr(data, "truth")$parameters
+  truth <- session_response(k1 = p[["k1"]], tau1 = p[["tau1"]],
+                            k2 = p[["k2"]], tau2 = p[["tau2"]])
+  r <- em$ranges
+  side <- function(open) ifelse(is.na(open), "", ifelse(open, "open", ""))
+  data.frame(
+    quantity = r$quantity,
+    truth = c(p[["tau1"]], p[["tau2"]], truth$time_to_recover,
+              truth$time_to_peak),
+    estimate = r$estimate,
+    lower = r$lower,
+    upper = r$upper,
+    lower_side = side(r$lower_open),
+    upper_side = side(r$upper_open),
+    not_defined = r$n_undefined
+  )
+}
+
+# The truth as a point on the map.
+mark_truth <- function(data) {
+  p <- attr(data, "truth")$parameters
+  points(p[["tau1"]], p[["tau2"]], pch = 21, bg = "white", cex = 1.5,
+         lwd = 2)
+}
+```
+
+### Frequent tests: `swimmer_two_seasons`
+
+```{r}
+x <- as_daily_load(swimmer_two_seasons, date = "date", load = "load",
+                   performance = "performance")
+swimmer_fit <- fit_banister(x, higher_is_better = TRUE)
+swimmer_map <- error_map(swimmer_fit)
+swimmer_map
+```
+
+In the maps below, darker cells have a higher $R^2$, the black line is the
+boundary of the 95% region, the cross is the estimate and the white circle
+the true time constants.
+
+```{r swimmer-map, echo = FALSE, fig.alt = "Map of R2 of the two-component model over tau1 from 10 to 100 days and tau2 from 1 to 30 days for the simulated swimmer. The 95% region is a band along the lower left of the map, from tau1 10 to about 60 days and tau2 1 to about 13 days. The estimate, near tau1 19 and tau2 5, and the truth, near tau1 17 and tau2 6, both lie inside it."}
+plot(swimmer_map)
+mark_truth(swimmer_two_seasons)
+```
+
+```{r, echo = FALSE}
+knitr::kable(ranges_table(swimmer_two_seasons, swimmer_map), digits = 2,
+             caption = "swimmer_two_seasons: ranges over the 95% region next to the truth (days). The ranges of the response times are indicative.")
+```
+
+```{r}
+compare_models(swimmer_fit)
+```
+
+```{r, echo = FALSE}
+swimmer_truth <- attr(swimmer_two_seasons, "truth")$parameters
+swimmer_response <- session_response(
+  k1 = swimmer_truth[["k1"]], tau1 = swimmer_truth[["tau1"]],
+  k2 = swimmer_truth[["k2"]], tau2 = swimmer_truth[["tau2"]]
+)
+peak <- swimmer_map$ranges[swimmer_map$ranges$quantity == "time_to_peak", ]
+```
+
+The truth lies inside the region: $\tau_1 = `r round(swimmer_truth[["tau1"]], 2)`$
+and $\tau_2 = `r round(swimmer_truth[["tau2"]], 2)`$ days, with a time to
+recover of `r round(swimmer_response$time_to_recover, 2)` days and a time
+to peak of `r round(swimmer_response$time_to_peak, 2)` days. The
+two-component model has practically all the Akaike weight: with 106 tests,
+the data clearly favour it over the fitness-only model, a line and the
+mean. Yet the region is wide. It reaches
+the lower bounds of both time constants, $\tau_1$ ranges from 10 to 60
+days, and the time to peak could still be anywhere from about
+`r round(peak$lower)` to `r round(peak$upper)` days. A model can be clearly
+the best of those compared and still leave its parameters poorly
+determined.
+
+### Few tests: `cyclist_few_tests`
+
+```{r}
+x <- as_daily_load(cyclist_few_tests, date = "date", load = "load",
+                   performance = "performance")
+cyclist_fit <- fit_banister(x, higher_is_better = TRUE)
+cyclist_map <- error_map(cyclist_fit)
+cyclist_map
+```
+
+```{r cyclist-map, echo = FALSE, fig.alt = "Map of R2 of the two-component model over tau1 from 10 to 100 days and tau2 from 1 to 30 days for the simulated cyclist. The 95% region covers most of the map, from tau1 21 to 100 days and every value of tau2. The estimate, near tau1 60 and tau2 14, and the truth, near tau1 36 and tau2 21, both lie inside it."}
+plot(cyclist_map)
+mark_truth(cyclist_few_tests)
+```
+
+```{r, echo = FALSE}
+knitr::kable(ranges_table(cyclist_few_tests, cyclist_map), digits = 2,
+             caption = "cyclist_few_tests: ranges over the 95% region next to the truth (days). The ranges of the response times are indicative.")
+```
+
+```{r}
+compare_models(cyclist_fit)
+```
+
+```{r, echo = FALSE}
+inside <- cyclist_map$map[cyclist_map$map$inside, ]
+recover <- cyclist_map$ranges[cyclist_map$ranges$quantity ==
+                                "time_to_recover", ]
+short <- sum(inside$time_to_recover < 1, na.rm = TRUE)
+cm <- compare_models(cyclist_fit)
+weight_of <- function(model) sprintf("%.2f", cm$weight[cm$model == model])
+```
+
+With 9 tests, `r sum(cyclist_map$map$inside)` of the
+`r nrow(cyclist_map$map)` pairs of the grid are inside the region. It is
+open above for $\tau_1$ and on both sides for $\tau_2$: almost any fatigue
+time constant is compatible with these tests.
+
+The time to recover shows what this means. Among the pairs compatible with
+the 9 tests, `r short` have a negative phase shorter than one day, the
+shortest `r signif(recover$lower, 2)` days, and `r recover$n_undefined` have
+none at all: for them, the best-fitting gains make the effect of a session
+positive from the first day. These data cannot establish that a session
+lowers performance at first. The AICc table says the same in another way:
+the fitness-only model, which has no fatigue, has the largest weight
+(`r weight_of("fitness_only")`), followed by the straight line
+(`r weight_of("line")`); the two-component model, with the smallest RSS,
+has `r weight_of("two_component")`, because its two extra parameters are
+not justified by 9 tests.
+
+## Limitations
+
+* Beale's criterion assumes independent, normally distributed errors with
+  constant variance (Baty et al. 2015). Performance tests of one athlete
+  over time may not satisfy this, and the region is then only indicative.
+* The region is computed on a grid of whole days inside the search ranges.
+  Where it reaches a bound, the data are compatible with values beyond it,
+  and the reported range is a lower limit of the uncertainty.
+* Different sets of parameters can lead to similar errors (Vermeire et al.
+  2022); the map shows which ones for these data.
+* The ranges of time_to_recover and time_to_peak are computed with the
+  best-fitting baseline and gains of each pair of time constants inside the
+  region. Other gains that also lie inside the joint region for the same
+  pair are not explored, so these ranges show the variation due to the time
+  constants only. They are indicative and are not confidence intervals for
+  the response times.
+* Akaike weights compare only the models listed and say nothing about
+  models that were not fitted. The parameter count follows Busso &
+  Chalencon (2023) and is one less than in the more common convention.
+* Both tools use the same data as the fit. How well the model predicts data
+  it has not seen is the subject of the next version.
+
+## References
+
+Baty F, Ritz C, Charles S, Brutsche M, Flandrois J-P, Delignette-Muller M-L
+(2015). A Toolbox for Nonlinear Regression in R: The Package nlstools.
+*Journal of Statistical Software*, 66(5), 1-21.
+<https://doi.org/10.18637/jss.v066.i05>
+
+Busso T, Chalencon S (2023). Validity and accuracy of impulse-response
+models for modeling and predicting training effects on performance of
+swimmers. *Medicine & Science in Sports & Exercise*, 55(7), 1274-1285.
+
+Vermeire K, Ghijs M, Bourgois JG, Boone J (2022). The fitness-fatigue model:
+what's in the numbers? *International Journal of Sports Physiology and
+Performance*, 17, 810-813.

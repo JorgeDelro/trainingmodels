@@ -8,7 +8,7 @@
 response used in sport science. The package is **experimental**: its
 interface may still change.
 
-Version 0.0.6 contains:
+Version 0.0.7 contains:
 
 * `as_daily_load()`: builds a complete daily calendar of training load from
   session data, for one or several athletes;
@@ -22,6 +22,11 @@ Version 0.0.6 contains:
 * `fit_banister()`: estimation of the Banister model from data by two-level
   least squares, reported next to simpler comparators (see the article
   "Fitting the Banister model");
+* `error_map()`: the map of the residual sum of squares over the time
+  constants of a fit, with the region the data cannot distinguish from the
+  best fit (Beale's criterion), and `compare_models()`: AICc and Akaike
+  weights of the Banister models, a line and the mean (see the article "How
+  well determined is a fit?");
 * `session_response()` and `constant_training()`: response to a single
   session and to constant daily training;
 * `half_life()` and `time_constant()`: conversion between time constants and
@@ -32,8 +37,8 @@ Version 0.0.6 contains:
   published designs (see the article "Example data and collecting your
   own").
 
-This version does not quantify the uncertainty of fitted parameters and does
-not validate the model on data not used for fitting. Acute:chronic workload
+This version does not validate the model on data not used for fitting
+(planned for 0.0.8). Acute:chronic workload
 ratios and EWMA-based loads are in the
 [ACWR](https://CRAN.R-project.org/package=ACWR) package, not here.
 
@@ -80,7 +85,17 @@ fit_banister(x, higher_is_better = TRUE)
 
 The printed fit shows the response to a single session, the fit quality next
 to a fitness-only model, a straight line and the mean, the parameters, and a
-note that 9 tests are fewer than 15.
+note that 9 tests are fewer than 15. How well determined is that fit?
+
+```r
+fit <- fit_banister(x, higher_is_better = TRUE)
+error_map(fit)
+compare_models(fit)
+```
+
+With 9 tests, 1877 of the 2499 pairs of time constants searched are
+compatible with the data at 95%, and the fitness-only model has the largest
+Akaike weight.
 
 ## Teaching app
 

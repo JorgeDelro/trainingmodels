@@ -305,7 +305,7 @@ plot.banister_error_map <- function(x, what = c("r_squared", "rss"), ...) {
   value <- map[[what]]
   label <- if (what == "rss") "RSS" else "R2"
   level <- if (what == "rss") x$threshold else 1 - x$threshold / x$tss
-  title <- sprintf("%s of the %s; %s region by Beale's criterion",
+  title <- sprintf("%s of the %s\n%s region by Beale's criterion",
                    label, model_label(x$model), format_percent(x$level))
   est <- x$estimates
 
@@ -331,7 +331,7 @@ plot.banister_error_map <- function(x, what = c("r_squared", "rss"), ...) {
   graphics::contour(tau1, tau2, z, levels = level, drawlabels = FALSE,
                     add = TRUE, lwd = 2)
   graphics::points(est[["tau1"]], est[["tau2"]], pch = 4, cex = 1.5, lwd = 2)
-  graphics::legend("topright", bty = "n",
+  graphics::legend("topleft", bg = "white", box.col = "grey60", cex = 0.85,
                    legend = c("boundary of the region", "estimate"),
                    lty = c(1, NA), lwd = 2, pch = c(NA, 4))
   invisible(x)

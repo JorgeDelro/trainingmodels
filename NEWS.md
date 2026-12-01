@@ -1,3 +1,27 @@
+# trainingmodels 0.0.7
+
+* New `error_map()` computes, for every pair of time constants of the grid
+  searched by `fit_banister()`, the smallest residual sum of squares
+  attainable with that pair (Vermeire et al. 2022), and marks the region of
+  time constants that the data cannot distinguish from the best fit by
+  Beale's criterion at 95% by default (Baty et al. 2015; MODELS.md, M-14;
+  DECISIONS.md, D-041). It reports the ranges of tau1 and tau2 over the
+  region, open on a side that reaches a search bound, and indicative ranges
+  of `time_to_recover` and `time_to_peak`. Fitness-only fits are mapped
+  along tau1. Class `banister_error_map` with `print()` and `plot()` (base
+  graphics).
+* New `compare_models()` gives AICc and Akaike weights of the two-component
+  model, the fitness-only model, a line and the mean (Busso & Chalencon
+  2023, Eqs. 20-22; M-15). The parameter count is that of the source, model
+  parameters only (D-042).
+* The printed fit now ends by saying that the fit alone does not show how
+  well determined the estimates are, and points to `error_map()` and
+  `compare_models()` (D-039 as amended). `fit$settings` also stores
+  `missing_load` (A-015).
+* New article "How well determined is a fit?": the criterion and AICc, both
+  example datasets with their regions next to the truth, and limitations.
+* `graphics` is now an imported package (base R).
+
 # trainingmodels 0.0.6
 
 * New `fit_banister()` estimates the parameters of the Banister model

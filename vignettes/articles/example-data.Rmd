@@ -25,8 +25,8 @@ cannot recover from data of a given design.
 
 This article describes the data format, how the two source studies
 collected their data, what the two datasets show, and what to collect if
-you want to model your own training. It does not fit any model: fitting
-arrives in a later version of the package.
+you want to model your own training. It does not fit any model: the
+article "Fitting the Banister model" fits both datasets.
 
 ## The data format
 

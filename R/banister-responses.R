@@ -86,7 +86,12 @@ session_response <- function(k1, tau1, k2 = NULL, tau2 = NULL,
                                 "same_day_load")
   parameters <- check_banister_parameters(model, k1, tau1, k2, tau2)
   days <- check_days(days)
+  new_session_response(model, parameters, days, same_day_load)
+}
 
+# Builds a session_response from parameters already checked. fit_banister()
+# calls it directly, because fitted gains may be negative (D-037).
+new_session_response <- function(model, parameters, days, same_day_load) {
   u <- 0:days
   effect <- parameters[["k1"]] * exp(-u / parameters[["tau1"]])
   if (model == "two_component") {
@@ -271,7 +276,8 @@ print.constant_training <- function(x, ...) {
 # Internal helpers --------------------------------------------------------------
 
 # time_to_recover, time_to_peak and peak_effect of M-05, NA when they do not
-# exist (D-026).
+# exist (D-026). A negative k1 can only come from a fit (D-037); the times are
+# then NA, as for k1 = 0.
 session_times <- function(model, parameters) {
   out <- c(time_to_recover = NA_real_, time_to_peak = NA_real_,
            peak_effect = NA_real_)
@@ -280,7 +286,7 @@ session_times <- function(model, parameters) {
   k2 <- parameters[["k2"]]
   tau1 <- parameters[["tau1"]]
   tau2 <- parameters[["tau2"]]
-  if (tau1 <= tau2 || k1 == 0) return(out)
+  if (tau1 <= tau2 || k1 <= 0) return(out)
   scale <- tau1 * tau2 / (tau1 - tau2)
   if (k2 > k1) {
     out[["time_to_recover"]] <- scale * log(k2 / k1)
@@ -307,6 +313,7 @@ recover_reason <- function(x) {
   if (x$model == "fitness_only") return("no fatigue component")
   if (p[["tau1"]] <= p[["tau2"]]) return("tau1 <= tau2")
   if (p[["k1"]] == 0) return("k1 = 0: the effect is never positive")
+  if (p[["k1"]] < 0) return(negative_k1_reason)
   "k2 <= k1: the effect is positive from the first day"
 }
 
@@ -315,8 +322,11 @@ peak_reason <- function(x) {
   if (x$model == "fitness_only") return("no fatigue component")
   if (p[["tau1"]] <= p[["tau2"]]) return("tau1 <= tau2")
   if (p[["k1"]] == 0) return("k1 = 0: the effect is never positive")
+  if (p[["k1"]] < 0) return(negative_k1_reason)
   "k2 * tau1 <= k1 * tau2: the effect only decreases after the session"
 }
+
+negative_k1_reason <- "k1 < 0: the first component is not a positive effect"
 
 minimum_reason <- function(x) {
   p <- x$parameters

@@ -35,6 +35,14 @@ reference:
   - session_response
   - constant_training
   - half_life
+- title: Fitting
+  desc: >
+    Estimation of the Banister model from data by two-level least squares,
+    with comparators.
+  contents:
+  - fit_banister
+  - print.banister_fit
+  - fitted.banister_fit
 - title: Example data
   desc: >
     Simulated datasets modelled on published designs: frequent tests
@@ -55,3 +63,4 @@ articles:
   - articles/monotony-strain
   - articles/banister-model
   - articles/example-data
+  - articles/fitting-banister

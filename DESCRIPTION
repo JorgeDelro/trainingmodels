@@ -1,6 +1,6 @@
 Package: trainingmodels
 Title: Mathematical Models of Training Load and Training Response
-Version: 0.0.5
+Version: 0.0.6
 Authors@R: 
     person("Jorge del Rosario", "Fernández Santos", , "jorgedelrosario.fernandez@uca.es", role = c("aut", "cre", "cph"),
            comment = c(ORCID = "0000-0002-5047-2976"))
@@ -12,6 +12,8 @@ License: MIT + file LICENSE
 URL: https://github.com/JorgeDelro/trainingmodels,
     https://jorgedelro.github.io/trainingmodels/
 BugReports: https://github.com/JorgeDelro/trainingmodels/issues
+Imports:
+    stats
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 RoxygenNote: 7.3.3

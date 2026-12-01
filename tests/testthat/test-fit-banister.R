@@ -537,7 +537,7 @@ test_that("print follows the order of D-039", {
     quality = at("^Fit quality"),
     parameters = at("^Parameters"),
     notes = at("^Notes"),
-    uncertainty = at("does not quantify")
+    uncertainty = at("how well determined")
   )
   expect_identical(unname(order(positions)), seq_along(positions))
   expect_true(any(grepl("106 tests", out)))

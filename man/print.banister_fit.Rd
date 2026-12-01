@@ -18,8 +18,9 @@
 Prints, in this order (DECISIONS.md, D-039): a data summary (tests, days,
 timing convention, direction); the response to a single session; the fit
 quality next to the comparators; the parameters with their half-lives and
-the search ranges; the notes; and a statement that this version does not
-quantify uncertainty.
+the search ranges; the notes; and a statement that the fit alone does not
+show how well determined the estimates are, pointing to \code{\link[=error_map]{error_map()}} and
+\code{\link[=compare_models]{compare_models()}} (D-039 as amended).
 }
 \examples{
 x <- as_daily_load(cyclist_few_tests, date = "date", load = "load",

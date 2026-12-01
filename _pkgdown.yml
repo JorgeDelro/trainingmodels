@@ -43,6 +43,16 @@ reference:
   - fit_banister
   - print.banister_fit
   - fitted.banister_fit
+- title: How well determined is a fit
+  desc: >
+    The error map of a fit with its confidence region (Beale's criterion),
+    and comparison of models by AICc and Akaike weights.
+  contents:
+  - error_map
+  - print.banister_error_map
+  - plot.banister_error_map
+  - compare_models
+  - print.banister_comparison
 - title: Example data
   desc: >
     Simulated datasets modelled on published designs: frequent tests
@@ -64,3 +74,4 @@ articles:
   - articles/banister-model
   - articles/example-data
   - articles/fitting-banister
+  - articles/error-map

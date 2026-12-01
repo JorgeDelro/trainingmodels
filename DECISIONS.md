@@ -134,6 +134,26 @@ reason. Approved entries are decided by the author.
   statement that this version does not quantify uncertainty. When lower
   values are better, the model is fitted in the original units and the
   output speaks of improving and worsening performance.
+  Amended 2026-12-01: the closing statement now says that the fit alone does
+  not show how well determined the estimates are, and points to
+  `error_map()` and `compare_models()`.
+- D-040 (2026-12-01) The work planned as one milestone is split: 0.0.7 has
+  the error map and model comparison; 0.0.8 the out-of-sample validation.
+- D-041 (2026-12-01) The error map of a fit marks the region of time
+  constants that the data cannot distinguish from the best fit, by Beale's
+  criterion at 95% by default, and reports the resulting ranges of tau1,
+  tau2, time_to_recover and time_to_peak. A range that reaches a search
+  bound is reported as open on that side.
+- D-042 (2026-12-01) AICc and Akaike weights follow Busso & Chalencon (2023,
+  Eqs. 20-22), counting as parameters those of the model only (5 for the
+  two-component model). The more common convention also counts the error
+  variance; the difference is stated in the help and in the discrepancy
+  log.
+- D-043 (2026-12-01) Out-of-sample validation (0.0.8) uses an expanding
+  window: the first half of the days for the first fit, prediction blocks of
+  28 days, and a gap of 5 days between fitting and prediction data. The gap
+  follows Marchal et al. (2025); the half and the 28 days are choices of
+  this package.
 
 ## Proposed (architecture, awaiting author approval)
 - A-001 One daily-series class as the single entry point: validates input,
@@ -171,6 +191,8 @@ reason. Approved entries are decided by the author.
   grid value, inside the range. The better of the grid and refined solutions
   is kept. No random starts. Notes about a fit are stored in the object and
   printed; they are not R warnings.
+- A-015 `error_map()` and `compare_models()` take a `banister_fit`, which
+  stores what they need (loads used, tests, settings).
 
 ## Pending (product and domain, author to decide)
 - P-001 Which outcome students will have for Banister (repeated performance

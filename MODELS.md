@@ -557,6 +557,115 @@ fit.
 
 ---
 
+## M-14 Error map and confidence region
+
+**Status:** `verified` · implemented in 0.0.7
+**Author approval:** approved 2026-12-01, with the addition on the ranges of the response times
+
+**Sources:** Vermeire et al. (2022, Fig. 1) for the map; Baty et al. (2015,
+Section 3.5, Eq. 3) for the region. Beale (1960) and Bates & Watts (1988)
+are cited by Baty et al. and have not been read.
+
+**Map.** For every pair $(\tau_1, \tau_2)$ of the grid of the fit (M-13,
+A-014), the RSS after the level-1 regression, that is, the smallest RSS
+attainable with those time constants:
+
+$$
+\mathrm{RSS}(\tau_1, \tau_2) = \min_{p_0, k_1, k_2}
+\sum_{\text{tests}} \bigl(y - p_0 - s\,(k_1 g - k_2 h)\bigr)^2
+$$
+
+**Region** (Beale's criterion; Baty et al. 2015, Eq. 3), with $n$ tests and
+$p$ model parameters:
+
+$$
+\mathrm{RSS}(\theta) < \mathrm{RSS}_{\min}\left(1 + \frac{p}{n - p}\,
+F_{1-\alpha}(p, n - p)\right)
+$$
+
+- Default level $1 - \alpha = 0.95$ (D-041).
+- **Package reasoning, not taken from the source.** Because the map already
+  minimises over baseline and gains, the pairs that satisfy the criterion
+  with $p$ = all model parameters (5 for the two-component model, 3 for the
+  fitness-only model) form the projection of the joint region on the plane
+  of the time constants. Baty et al. note that contours that fix the other
+  parameters understate the region.
+- For every pair inside the region the level-1 baseline and gains give
+  `time_to_recover` and `time_to_peak` (M-05); their ranges over the region
+  are reported next to those of $\tau_1$ and $\tau_2$. A range that reaches
+  a search bound is reported as open on that side (D-041).
+- **Package reasoning, not taken from the source.** The ranges of
+  `time_to_recover` and `time_to_peak` are computed with the best-fitting
+  baseline and gains of each pair of time constants inside the region. Other
+  gains that also lie inside the joint region for the same pair are not
+  explored, so these ranges show the variation due to the time constants
+  only. They are indicative and are not confidence intervals for the
+  response times.
+- The estimates of the fit always count as inside: the refinement of A-014
+  can give an RSS slightly below the best grid value.
+- Fitness-only model: the same along $\tau_1$ only.
+
+**Assumptions:** independent, normally distributed errors with constant
+variance [Baty et al. 2015]. Evaluated on a grid of whole days within the
+search ranges.
+
+**Reference values** (computed in chat with a separate program; default fits
+of the example datasets, convention "exclude", level 0.95):
+
+| Quantity | `swimmer_two_seasons` | `cyclist_few_tests` |
+|---|---|---|
+| $F_{0.95}(5, n - 5)$ | 2.30440 | 6.25606 |
+| Threshold | 175.57989 | 37.25331 |
+| Grid pairs inside (of 2499) | 293 | 1877 |
+| $\tau_1$ | 10 to 60, lower side open | 21 to 100, upper side open |
+| $\tau_2$ | 1 to 13, lower side open | 1 to 30, both sides open |
+| `time_to_recover` | 2.87 to 10.61 | up to 15.99; not defined for 317 pairs |
+| `time_to_peak` | 6.44 to 24.89 | 5.88 to 43.80 |
+
+---
+
+## M-15 Model comparison by AICc
+
+**Status:** `verified` · implemented in 0.0.7
+**Author approval:** approved 2026-12-01
+
+**Source:** Busso & Chalencon (2023, Eqs. 20-22).
+
+$$
+\ln L = -\tfrac{1}{2}\,n\left[\ln(2\pi) + 1 - \ln n + \ln \mathrm{RSS}\right]
+$$
+
+$$
+\mathrm{AICc} = 2p - 2\ln L + \frac{2p(p + 1)}{n - p - 1}
+$$
+
+$$
+w_i = \frac{e^{-\Delta_i/2}}{\sum_k e^{-\Delta_k/2}},
+\qquad \Delta_i = \mathrm{AICc}_i - \min_k \mathrm{AICc}_k
+$$
+
+- $p$ counts the parameters of the model only (D-042): two-component 5,
+  fitness-only 3, line 2, mean 1. The more common convention also counts the
+  error variance (discrepancy log, #18).
+- AICc is undefined when $n - p - 1 \le 0$; such a model, or one that was
+  not fitted, has no weight, and the weights are computed over the others.
+- Weights are relative to the set of models compared.
+
+**Reference values** (computed in chat with a separate program; default fits,
+convention "exclude"):
+
+| Model | `swimmer_two_seasons` AICc | `cyclist_few_tests` AICc | `cyclist_few_tests` weight |
+|---|---|---|---|
+| two_component | 353.4574 | 48.7323 | 0.0962 |
+| fitness_only | 390.0698 | 44.7785 | 0.6945 |
+| line | 401.5846 | 47.1777 | 0.2093 |
+| mean | 401.0218 | 72.9301 | 0.0000 |
+
+For `swimmer_two_seasons` the weight of the two-component model is above
+0.9999.
+
+---
+
 ## Discrepancy log
 
 | # | Source | Location | Issue | Found by |
@@ -578,6 +687,7 @@ fit.
 | 15 | Wang et al. 2025 | Eqs. 3-4, 10, 14 | Not an impulse-response model (no accumulation of past loads); gains and constants enter only as differences; stated general solution of Eqs. 1-2 is incorrect; "original model" is a line through the origin | Reading |
 | 16 | Foster et al. 2001 | Table 5 | Three printed loads differ from RPE x duration (940 vs 5 x 180 = 900; 390 vs 8 x 75 = 600, twice). The printed monotony 1.26 is not reproduced from the printed daily loads (1.12 with the sample SD, 1.21 with the population SD). Not used as a test | Recalculation |
 | 17 | Foster 1998 | Table 1 | Monotony printed as 1.44; the value is 1.449 (truncated). The printed strain 5397 agrees with the unrounded monotony | Recalculation |
+| 18 | Busso & Chalencon 2023 vs common use | Eqs. 20-22 | The number of parameters $p$ in AICc counts the model parameters only (5 for the two-component model). The more common convention also counts the error variance ($p + 1$). The package follows the source (D-042). Derived here: for models fitted to the same tests, the two conventions give different weights only through the small-sample correction term | Reading |
 
 ---
 
@@ -650,7 +760,10 @@ Physiol Perform* 17:810-3); Imbach et al. 2022 (*Sports Med Open* 8:29);
 Marchal et al. 2025 (*Sci Rep* 15:3706); Kontro et al. 2025 (author
 manuscript); Wang et al. 2025 (*PLOS One* 20:e0337824); Ceddia et al. 2025
 (arXiv preprint); Stephens Hemingway et al. 2021 and Swinton et al. 2021
-(SportRxiv preprints, Parts I and II).
+(SportRxiv preprints, Parts I and II); Baty et al. 2015, as the vignette of
+the nlstools package revised in July 2021 (Markdown conversion), Section 3.5
+and Eq. 3. Volume, pages and DOI of Baty et al. 2015 were supplied by the
+author and not checked against that file.
 
 **Read as PDF:** Foster 1998; Foster et al. 2001; Carey et al. 2017; Williams
 et al. 2017. The Foster 1998 file is a print of the journal web page; its
@@ -673,10 +786,14 @@ used in help pages and articles):
 - Marchal A, Benazieb O, Weldegebriel Y, Méline T, Imbach F (2025).
   Statistical flaws of the fitness-fatigue sports performance prediction
   model. *Scientific Reports*, 15, 3706.
+- Baty F, Ritz C, Charles S, Brutsche M, Flandrois J-P, Delignette-Muller
+  M-L (2015). A Toolbox for Nonlinear Regression in R: The Package nlstools.
+  *Journal of Statistical Software*, 66(5), 1-21.
+  https://doi.org/10.18637/jss.v066.i05 (supplied by the author; see above)
 - Ceddia D, Bondell H, Taylor P (2025). Mathematical modelling and
   optimisation of athletic performance: tapering and periodisation.
   arXiv:2505.20859 (preprint).
 
 **Not yet read** (needed before the entries that cite them can be `verified`):
-Banister et al. 1975; Calvert et al. 1976; Fitz-Clarke et al. 1991; Busso et
+Banister et al. 1975; Beale 1960; Bates & Watts 1988; Calvert et al. 1976; Fitz-Clarke et al. 1991; Busso et
 al. 1991; Busso 2003; Hellard et al. 2005 and 2006; Banister 1991.

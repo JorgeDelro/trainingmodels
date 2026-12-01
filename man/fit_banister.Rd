@@ -61,7 +61,9 @@ D-026, and when \code{k1} is negative);
 and \code{observed}, one row per day of the athlete;
 \item \code{notes}: a character vector, possibly empty;
 \item \code{settings}: a list with \code{higher_is_better}, \code{same_day_load},
-\code{tau1_range}, \code{tau2_range}, \code{n_tests}, \code{n_days} and \code{athlete}.
+\code{tau1_range}, \code{tau2_range}, \code{n_tests}, \code{n_days}, \code{athlete} and
+\code{missing_load}. With \code{fitted}, it holds what \code{\link[=error_map]{error_map()}} and
+\code{\link[=compare_models]{compare_models()}} need (A-015).
 }
 }
 \description{
@@ -159,15 +161,19 @@ It is also refused when all tests have the same performance: the tests show
 no variation, so there is nothing to fit.
 }
 
+\section{How well determined is the fit}{
+
+Several parameter sets can fit almost equally well (MODELS.md, M-02), so
+single parameters may be poorly determined even when the fit is good.
+\code{\link[=error_map]{error_map()}} shows the time constants that the data cannot distinguish
+from the best fit, and \code{\link[=compare_models]{compare_models()}} gives AICc and Akaike weights
+of the models of the quality table.
+}
+
 \section{Not done in this version}{
 
 \itemize{
-\item The uncertainty of the estimates is not quantified: there are no
-standard errors, intervals or profiles. Several parameter sets can fit
-almost equally well (MODELS.md, M-02), so single parameters may be
-poorly determined even when the fit is good.
-\item There is no model selection (for example AICc) between the models of
-the quality table.
+\item There are no standard errors or profile intervals for the gains.
 \item There is no validation on data not used for fitting: a good fit does not
 show that the model predicts well.
 \item The initial state is fixed at 0 (D-025): training before the first day of
@@ -201,6 +207,7 @@ and Performance}, 17, 810-813.
 }
 \seealso{
 \code{\link[=fitted.banister_fit]{fitted.banister_fit()}} and \code{\link[=residuals.banister_fit]{residuals.banister_fit()}} for the
-values on the test days; \code{\link[=simulate_banister]{simulate_banister()}}, \code{\link[=session_response]{session_response()}}.
+values on the test days; \code{\link[=error_map]{error_map()}} and \code{\link[=compare_models]{compare_models()}};
+\code{\link[=simulate_banister]{simulate_banister()}}, \code{\link[=session_response]{session_response()}}.
 The article "Fitting the Banister model" on the package website.
 }

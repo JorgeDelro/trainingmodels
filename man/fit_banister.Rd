@@ -155,6 +155,8 @@ package, not a published threshold.
 A fit is refused when there are fewer tests than the number of parameters
 plus one: 6 for the two-component model, 4 for the fitness-only model
 (D-038).
+It is also refused when all tests have the same performance: the tests show
+no variation, so there is nothing to fit.
 }
 
 \section{Not done in this version}{

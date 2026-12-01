@@ -2,8 +2,8 @@
 #'
 #' Computes fitness, fatigue and predicted performance for every day of a
 #' daily training-load series, within each athlete, from parameters given by
-#' the user (MODELS.md, M-01 to M-03). Nothing is fitted: this version only
-#' simulates.
+#' the user (MODELS.md, M-01 to M-03). Nothing is fitted: to estimate the
+#' parameters from data, see [fit_banister()].
 #'
 #' @section Formula:
 #' Fitness \eqn{g} and fatigue \eqn{h} are exponential filters of the daily
@@ -85,7 +85,8 @@
 #' Statistical flaws of the fitness-fatigue sports performance prediction
 #' model. *Scientific Reports*, 15, 3706.
 #'
-#' @seealso [session_response()] for the response to a single session,
+#' @seealso [fit_banister()] to estimate the parameters from data;
+#'   [session_response()] for the response to a single session,
 #'   [constant_training()] for constant daily training, [half_life()],
 #'   [as_daily_load()]. The article "The Banister model" on the package
 #'   website discusses the limitations of the model.

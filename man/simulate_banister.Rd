@@ -63,8 +63,8 @@ them, with the half-life of each time constant.
 \description{
 Computes fitness, fatigue and predicted performance for every day of a
 daily training-load series, within each athlete, from parameters given by
-the user (MODELS.md, M-01 to M-03). Nothing is fitted: this version only
-simulates.
+the user (MODELS.md, M-01 to M-03). Nothing is fitted: to estimate the
+parameters from data, see \code{\link[=fit_banister]{fit_banister()}}.
 }
 \section{Formula}{
 
@@ -142,6 +142,7 @@ Statistical flaws of the fitness-fatigue sports performance prediction
 model. \emph{Scientific Reports}, 15, 3706.
 }
 \seealso{
+\code{\link[=fit_banister]{fit_banister()}} to estimate the parameters from data;
 \code{\link[=session_response]{session_response()}} for the response to a single session,
 \code{\link[=constant_training]{constant_training()}} for constant daily training, \code{\link[=half_life]{half_life()}},
 \code{\link[=as_daily_load]{as_daily_load()}}. The article "The Banister model" on the package

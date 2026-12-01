@@ -78,6 +78,8 @@
 #' A fit is refused when there are fewer tests than the number of parameters
 #' plus one: 6 for the two-component model, 4 for the fitness-only model
 #' (D-038).
+#' It is also refused when all tests have the same performance: the tests show
+#' no variation, so there is nothing to fit.
 #'
 #' @section Not done in this version:
 #' * The uncertainty of the estimates is not quantified: there are no
@@ -191,6 +193,13 @@ fit_banister <- function(x, higher_is_better,
     stop(sprintf(
       "The %s has %d parameters and needs at least %d tests; athlete %s has %d.",
       model_label(model), n_parameters[[model]], needed, x$athlete[1L], n_tests
+    ), call. = FALSE)
+  }
+  y <- x$performance[tested]
+  if (all(y == y[1L])) {
+    stop(sprintf(
+      "All %d tests of athlete %s have the same performance (%s): the tests show no variation, so there is nothing to fit.",
+      n_tests, x$athlete[1L], format(y[1L])
     ), call. = FALSE)
   }
   direction <- if (higher_is_better) 1 else -1
@@ -377,18 +386,18 @@ search_banister <- function(model, data, grid, tau1_range) {
   }
 
   if (model == "fitness_only") {
-    rss_at <- function(tau1) {
+    rss_at_tau1 <- function(tau1) {
       out <- level1(tau1)
       if (is.null(out)) Inf else out$rss
     }
-    grid_rss <- vapply(grid$tau1, rss_at, numeric(1))
+    grid_rss <- vapply(grid$tau1, rss_at_tau1, numeric(1))
     if (all(is.infinite(grid_rss))) no_full_rank()
     best <- grid$tau1[which.min(grid_rss)]
-    refined <- stats::optimize(rss_at,
+    refined <- stats::optimize(rss_at_tau1,
                                lower = max(tau1_range[1L], best - 1),
                                upper = min(tau1_range[2L], best + 1),
                                tol = 1e-10)$minimum
-    tau <- if (rss_at(refined) < min(grid_rss)) refined else best
+    tau <- if (rss_at_tau1(refined) < min(grid_rss)) refined else best
     out <- level1(tau)
     k <- out$coefficients
     return(list(parameters = c(p0 = k[["p0"]], k1 = k[["k1"]], tau1 = tau),
@@ -414,17 +423,17 @@ search_banister <- function(model, data, grid, tau1_range) {
       tau[2L] >= grid$tau2_range[1L] && tau[2L] <= grid$tau2_range[2L] &&
       tau[2L] + 1 <= tau[1L]
   }
-  rss_at <- function(tau) {
+  rss_at_pair <- function(tau) {
     if (!inside(tau)) return(Inf)
     out <- level1(tau[1L], tau[2L])
     if (is.null(out)) Inf else out$rss
   }
   refined <- best
   for (run in 1:2) {
-    refined <- stats::optim(refined, rss_at, method = "Nelder-Mead",
+    refined <- stats::optim(refined, rss_at_pair, method = "Nelder-Mead",
                             control = list(reltol = 1e-12))$par
   }
-  tau <- if (rss_at(refined) < min(grid_rss)) refined else best
+  tau <- if (rss_at_pair(refined) < min(grid_rss)) refined else best
   out <- level1(tau[1L], tau[2L])
   k <- out$coefficients
   list(parameters = c(p0 = k[["p0"]], k1 = k[["k1"]], tau1 = tau[1L],

@@ -8,7 +8,7 @@
 response used in sport science. The package is **experimental**: its
 interface may still change.
 
-Version 0.0.5 contains:
+Version 0.0.6 contains:
 
 * `as_daily_load()`: builds a complete daily calendar of training load from
   session data, for one or several athletes;
@@ -19,6 +19,9 @@ Version 0.0.5 contains:
   window;
 * `simulate_banister()`: simulation of the Banister impulse-response model
   (two-component or fitness-only) from parameters given by the user;
+* `fit_banister()`: estimation of the Banister model from data by two-level
+  least squares, reported next to simpler comparators (see the article
+  "Fitting the Banister model");
 * `session_response()` and `constant_training()`: response to a single
   session and to constant daily training;
 * `half_life()` and `time_constant()`: conversion between time constants and
@@ -29,9 +32,10 @@ Version 0.0.5 contains:
   published designs (see the article "Example data and collecting your
   own").
 
-The Banister model is simulated, not fitted: estimating its parameters from
-data is planned for version 0.1.0. Acute:chronic workload ratios and EWMA-based loads are in
-the [ACWR](https://CRAN.R-project.org/package=ACWR) package, not here.
+This version does not quantify the uncertainty of fitted parameters and does
+not validate the model on data not used for fitting. Acute:chronic workload
+ratios and EWMA-based loads are in the
+[ACWR](https://CRAN.R-project.org/package=ACWR) package, not here.
 
 ## Example
 
@@ -65,6 +69,18 @@ session_response(k1 = 1, tau1 = 45, k2 = 2, tau2 = 15)
 
 Predicted performance is lowest on day 16; one session lowers performance
 for about 16 days and raises it most after about 40 days.
+
+Fitting the model to the simulated cyclist (9 tests):
+
+```r
+x <- as_daily_load(cyclist_few_tests, date = "date", load = "load",
+                   performance = "performance")
+fit_banister(x, higher_is_better = TRUE)
+```
+
+The printed fit shows the response to a single session, the fit quality next
+to a fitness-only model, a straight line and the mean, the parameters, and a
+note that 9 tests are fewer than 15.
 
 ## Teaching app
 

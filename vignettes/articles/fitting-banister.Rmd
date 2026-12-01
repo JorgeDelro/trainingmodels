@@ -1,0 +1,218 @@
+---
+title: "Fitting the Banister model"
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+```
+
+```{r setup}
+library(trainingmodels)
+```
+
+`fit_banister()` estimates the parameters of the Banister model from a
+daily training-load series with performance tests. This article explains
+the method, applies it to the two simulated example datasets, whose true
+parameters are known, and lists what the fit cannot tell you.
+
+## Theory
+
+The model is the one simulated by `simulate_banister()` (see the article
+"The Banister model"). Fitness $g(t)$ and fatigue $h(t)$ are exponential
+filters of the daily load with time constants $\tau_1$ and $\tau_2$, and
+predicted performance is
+
+$$
+p(t) = p_0 + s\,\bigl(k_1\,g(t) - k_2\,h(t)\bigr),
+$$
+
+with $s = +1$ when a higher performance value is better (power, speed) and
+$s = -1$ when a lower value is better (a time). The user must say which
+(`higher_is_better`, no default). The model is fitted in the original units
+of performance, so that positive gains always mean a positive effect that
+improves performance and a negative effect that worsens it.
+
+The parameters are estimated by **two-level least squares** (MODELS.md,
+M-13; Busso & Chalencon 2023):
+
+1. For fixed time constants, $g$ and $h$ are known numbers on every test
+   day, and the model is a linear regression of the observed performance on
+   $[1, g, h]$. Its coefficients give $p_0$, $k_1 = s \times$ (coefficient
+   of $g$) and $k_2 = -s \times$ (coefficient of $h$) exactly, by ordinary
+   least squares.
+2. Only the two time constants are searched numerically, to minimise the
+   residual sum of squares (RSS) over the test days.
+
+The fitness-only model regresses on $[1, g]$ and searches $\tau_1$ only.
+
+The search is deterministic (DECISIONS.md, A-014). The RSS is computed on a
+grid of whole days, $\tau_1$ in $[10, 100]$ and $\tau_2$ in $[1, 30]$ days by
+default, keeping only pairs where fatigue is at least one day shorter than
+fitness ($\tau_2 + 1 \le \tau_1$; D-036). The best grid point is then refined
+by Nelder-Mead over the whole search region (for the fitness-only model, by
+a one-dimensional search within one day of the best grid value), and the
+better of the two is kept. There are no random starts: two runs give the
+same result. Busso & Chalencon (2023) searched from a single starting point,
+with rate constants bounded to $[0.01, 0.07]$ and $[0.06, 1]$, that is
+$\tau_1$ from 14.3 to 100 days and $\tau_2$ from 1 to 16.7 days; the ranges
+used here are wider, can be changed, and are always printed.
+
+Fit quality is measured on the $n$ test days by the RSS,
+$R^2 = 1 - \mathrm{RSS}/\mathrm{TSS}$ and
+$\mathrm{RMSE} = \sqrt{\mathrm{RSS}/n}$. Every fit also reports three
+comparators that cannot be hidden (D-027): the other Banister model, a
+straight line on the day number, and the mean. A Banister model that does
+no better than a straight line explains nothing beyond a trend.
+
+A fit is refused with fewer tests than parameters plus one (6 for the
+two-component model, 4 for fitness-only), and a note is given below 15
+tests. The value 15, three tests per parameter of the two-component model,
+is a practical rule of this package, not a published threshold (D-038).
+Notes are also given when a time constant lies on a bound of its range and
+when a gain is negative: a negative gain is reported as estimated, but it
+cannot be read as fitness or fatigue (D-037).
+
+## Computation
+
+The estimates of this package were reproduced by an independent
+implementation, written separately and run on the same data exported from
+the package, as recorded in `AI_USAGE.md`. The two programs agree to all
+compared digits; the reference values are part of the package tests.
+
+```{r helpers, include = FALSE}
+# Truth against estimate for the time constants and the response to a
+# single session.
+compare <- function(data, fit) {
+  p <- attr(data, "truth")$parameters
+  truth <- session_response(k1 = p[["k1"]], tau1 = p[["tau1"]],
+                            k2 = p[["k2"]], tau2 = p[["tau2"]])
+  data.frame(
+    quantity = c("tau1 (days)", "tau2 (days)", "time_to_recover (days)",
+                 "time_to_peak (days)"),
+    truth = c(p[["tau1"]], p[["tau2"]], truth$time_to_recover,
+              truth$time_to_peak),
+    estimate = c(fit$parameters[["tau1"]], fit$parameters[["tau2"]],
+                 fit$response$time_to_recover, fit$response$time_to_peak)
+  )
+}
+
+# Observed performance, fitted model and true model over every day.
+plot_fit <- function(data, fit, ylab) {
+  p <- attr(data, "truth")$parameters
+  x <- as_daily_load(data, date = "date", load = "load",
+                     performance = "performance")
+  true <- simulate_banister(x, k1 = p[["k1"]], tau1 = p[["tau1"]],
+                            k2 = p[["k2"]], tau2 = p[["tau2"]],
+                            p0 = p[["p0"]])$predicted
+  f <- fit$fitted
+  day <- seq_len(nrow(f))
+  op <- par(mar = c(4, 4, 1, 1), las = 1, bty = "n", col.axis = "grey30",
+            col.lab = "grey20", fg = "grey60")
+  plot(day, f$observed, type = "n",
+       ylim = range(c(f$observed, f$predicted, true), na.rm = TRUE),
+       xlab = "Day", ylab = ylab)
+  lines(day, true, col = "#eb6834", lwd = 2, lty = 2)
+  lines(day, f$predicted, col = "#2a78d6", lwd = 2)
+  points(day, f$observed, pch = 21, bg = "grey25", col = "white", cex = 1.1)
+  legend("topleft", legend = c("observed", "fitted", "true model"),
+         pch = c(21, NA, NA), pt.bg = c("grey25", NA, NA),
+         col = c("white", "#2a78d6", "#eb6834"), lwd = c(NA, 2, 2),
+         lty = c(NA, 1, 2), bty = "n")
+  par(op)
+}
+```
+
+### Frequent tests: `swimmer_two_seasons`
+
+One simulated swimmer, 427 days, 106 tests, with noise deliberately larger
+than the reliability of the test in the source study (see the article
+"Example data and collecting your own").
+
+```{r}
+x <- as_daily_load(swimmer_two_seasons, date = "date", load = "load",
+                   performance = "performance")
+swimmer_fit <- fit_banister(x, higher_is_better = TRUE)
+swimmer_fit
+```
+
+```{r, echo = FALSE}
+knitr::kable(compare(swimmer_two_seasons, swimmer_fit), digits = 2,
+             caption = "swimmer_two_seasons: truth and estimate.")
+```
+
+```{r swimmer-plot, echo = FALSE, fig.alt = "Observed swimming performance on 106 test days over 427 days, with the fitted model and the true model. The two curves rise and fall together with training cycles and breaks; the observed values scatter widely around both."}
+plot_fit(swimmer_two_seasons, swimmer_fit,
+         ylab = "Speed (% of reference)")
+```
+
+The two-component model explains about 41% of the variation in the tests,
+against 13% for the fitness-only model and 1% for a straight line. The
+true parameters, with no estimation error, give a slightly larger RSS than
+the estimates: with this much noise, the best fit to the data is not the
+truth. The time constants are off by about two days and the times of the
+response to a session by one to three days.
+
+### Few tests: `cyclist_few_tests`
+
+One simulated cyclist, 166 days, 9 tests, with little noise.
+
+```{r}
+x <- as_daily_load(cyclist_few_tests, date = "date", load = "load",
+                   performance = "performance")
+cyclist_fit <- fit_banister(x, higher_is_better = TRUE)
+cyclist_fit
+```
+
+```{r, echo = FALSE}
+knitr::kable(compare(cyclist_few_tests, cyclist_fit), digits = 2,
+             caption = "cyclist_few_tests: truth and estimate.")
+```
+
+```{r cyclist-plot, echo = FALSE, fig.alt = "Observed time-trial power on 9 test days over 166 days, with the fitted model and the true model. Both curves pass close to the nine points; they agree until about day 110 and then the fitted curve stays above the true one."}
+plot_fit(cyclist_few_tests, cyclist_fit, ylab = "Power (W)")
+```
+
+Here the fit is excellent ($R^2$ above 0.99) and its RSS is about a quarter
+of that of the true parameters, yet $\tau_1$ is about 60 days against a
+true 36, and the gains are between a third and a half of the true
+ones. Nine tests
+cannot tell these parameter sets apart. The times of the response to a
+session, which combine all four parameters, are much closer to the truth
+than the parameters themselves. A straight line already gives $R^2$ 0.96:
+most of the variation in these tests is a trend.
+
+## Limitations
+
+* The search region matters: in Busso & Chalencon (2023, Supplemental
+  Digital Content 3) a narrower bound on one rate constant gave different
+  parameters with a similar fit.
+* Because several parameter sets can fit almost equally well, single
+  parameters are uncertain; those authors recommend characterising an
+  athlete by the response to a session rather than by each parameter.
+* Local optimisers depend on their starting values (Vermeire et al. 2022).
+  The grid used here removes the dependence on a starting point within the
+  search region, not the dependence on the region.
+* A good fit to the data used for fitting does not show that the model
+  predicts well. Validation on data not used for fitting comes in the next
+  version.
+* The initial state is taken as zero: training before the first day of data
+  is ignored, which affects the first weeks.
+* Author's note: the fit describes an observed sequence in which training
+  was not assigned independently of the athlete's state. By itself it does
+  not support claims about what would have happened under a different
+  training plan.
+
+## References
+
+Busso T, Chalencon S (2023). Validity and accuracy of impulse-response
+models for modeling and predicting training effects on performance of
+swimmers. *Medicine & Science in Sports & Exercise*, 55(7), 1274-1285.
+
+Vermeire K, Ghijs M, Bourgois JG, Boone J (2022). The fitness-fatigue model:
+what's in the numbers? *International Journal of Sports Physiology and
+Performance*, 17, 810-813.

@@ -408,6 +408,16 @@ test_that("too few tests is an error (D-038)", {
                             model = "fitness_only"), "4 tests")
 })
 
+test_that("tests with no variation are an error", {
+  data <- cyclist_few_tests
+  data$performance[!is.na(data$performance)] <- 300
+  for (model in c("two_component", "fitness_only")) {
+    expect_error(fit_banister(as_daily(data), higher_is_better = TRUE,
+                              model = model),
+                 "no variation")
+  }
+})
+
 test_that("several athletes need `athlete`", {
   a <- swimmer_two_seasons
   b <- cyclist_few_tests

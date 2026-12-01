@@ -93,6 +93,10 @@
 #' * The initial state is fixed at 0 (D-025): training before the first day of
 #'   the series is ignored, which affects the first weeks.
 #'
+#' The fit describes an observed sequence of training and tests; see the
+#' author's note in the article "Fitting the Banister model" before using
+#' fitted parameters to compare training plans.
+#'
 #' @param x A `daily_load` object with a performance column, from
 #'   [as_daily_load()]. It is checked first. Tests are the days with a
 #'   non-missing performance.

@@ -122,6 +122,69 @@ test_that("a fitness-only model is recovered without noise", {
   expect_gt(quality_row(fit, "fitness_only")$r_squared, 0.999999)
 })
 
+# 2b. Independent reference values -------------------------------------------
+# Computed in chat with a separate program from scratch/*.csv (the stored
+# datasets written with full precision), convention "exclude", default
+# ranges, higher_is_better = TRUE. Tolerances: as stated with the values;
+# otherwise one unit of the last digit given.
+
+expect_abs <- function(object, expected, tol) {
+  expect_lte(abs(object - expected), tol)
+}
+expect_rel <- function(object, expected, tol) {
+  expect_lte(abs(object / expected - 1), tol)
+}
+
+test_that("swimmer_two_seasons matches the independent reference fit", {
+  p <- fit_swimmer$parameters
+  expect_abs(p[["tau1"]], 18.78, 0.05)
+  expect_abs(p[["tau2"]], 4.64, 0.05)
+  expect_rel(p[["p0"]], 99.708, 0.01)
+  expect_rel(p[["k1"]], 0.000649, 0.01)
+  expect_rel(p[["k2"]], 0.002187, 0.01)
+  q <- quality_row(fit_swimmer, "two_component")
+  expect_rel(q$rss, 157.60093, 1e-5)
+  expect_abs(q$r_squared, 0.41109, 1e-5)
+  expect_abs(q$rmse, 1.21934, 1e-5)
+  expect_abs(fit_swimmer$response$time_to_recover, 7.47, 0.05)
+  expect_abs(fit_swimmer$response$time_to_peak, 16.09, 0.05)
+  truth_rss <- rss_at_tests(swimmer$performance,
+                            simulate_on(swimmer,
+                                        truth_of(swimmer_two_seasons))$predicted)
+  expect_rel(truth_rss, 159.45861, 1e-5)
+  expect_abs(quality_row(fit_swimmer, "line")$r_squared, 0.01419, 1e-5)
+  expect_abs(quality_row(fit_swimmer, "fitness_only")$r_squared, 0.13317,
+             1e-5)
+  fo <- fit_banister(swimmer, higher_is_better = TRUE, model = "fitness_only")
+  expect_abs(fo$parameters[["tau1"]], 45.8, 0.1)
+})
+
+test_that("cyclist_few_tests matches the independent reference fit", {
+  p <- fit_cyclist$parameters
+  expect_abs(p[["tau1"]], 60.14, 0.05)
+  expect_abs(p[["tau2"]], 13.86, 0.05)
+  expect_rel(p[["p0"]], 262.459, 0.01)
+  expect_rel(p[["k1"]], 0.002484, 0.01)
+  expect_rel(p[["k2"]], 0.004729, 0.01)
+  q <- quality_row(fit_cyclist, "two_component")
+  expect_rel(q$rss, 4.223697, 1e-5)
+  expect_abs(q$r_squared, 0.99677, 1e-5)
+  expect_abs(q$rmse, 0.68505, 1e-5)
+  expect_abs(fit_cyclist$response$time_to_recover, 11.60, 0.05)
+  expect_abs(fit_cyclist$response$time_to_peak, 38.04, 0.05)
+  truth_rss <- rss_at_tests(cyclist$performance,
+                            simulate_on(cyclist,
+                                        truth_of(cyclist_few_tests))$predicted)
+  expect_rel(truth_rss, 18.724485, 1e-5)
+  expect_abs(quality_row(fit_cyclist, "line")$r_squared, 0.96093, 1e-5)
+  expect_abs(quality_row(fit_cyclist, "line")$rmse, 2.38384, 1e-5)
+  expect_abs(quality_row(fit_cyclist, "fitness_only")$r_squared, 0.98244,
+             1e-5)
+  fo <- fit_banister(cyclist, higher_is_better = TRUE, model = "fitness_only")
+  expect_abs(fo$parameters[["tau1"]], 100, 0.01)
+  expect_true(any(grepl("tau1", fo$notes) & grepl("bound", fo$notes)))
+})
+
 # 3. Optimality ----------------------------------------------------------------
 
 test_that("the fit is not worse than any pair of a coarse grid (lm)", {
@@ -286,7 +349,7 @@ test_that("fewer than 15 tests gives a note", {
 test_that("a solution on a bound of the ranges gives a note", {
   x <- as_daily(noise_free(swimmer_two_seasons))
   fit <- fit_banister(x, higher_is_better = TRUE, tau1_range = c(25, 60))
-  expect_equal(fit$parameters[["tau1"]], 25)
+  expect_lt(abs(fit$parameters[["tau1"]] - 25), 0.01)
   expect_true(any(grepl("tau1", fit$notes) & grepl("bound", fit$notes)))
   expect_false(any(grepl("bound", fit_swimmer$notes)))
 })
@@ -475,7 +538,7 @@ test_that("print follows the order of D-039", {
   for (model in c("two_component", "fitness_only", "line", "mean")) {
     expect_true(any(grepl(model, out)))
   }
-  expect_invisible(print(fit_swimmer))
+  capture.output(expect_invisible(print(fit_swimmer)))
 })
 
 test_that("print speaks of improving performance when lower is better", {

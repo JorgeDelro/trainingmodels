@@ -126,22 +126,7 @@ simulate_banister <- function(x, k1, tau1, k2 = NULL, tau2 = NULL, p0 = 0,
          "no fatigue component.", call. = FALSE)
   }
 
-  load <- x$load
-  missing <- which(is.na(load))
-  if (length(missing) > 0L) {
-    if (missing_load == "error") {
-      first <- missing[1L]
-      stop(sprintf(
-        "The load of athlete %s on %s is missing (%d %s with a missing load in total). Missing loads are not filled silently. To count them as load 0, use missing_load = \"zero\".",
-        x$athlete[first], iso_date(x$date[first]), length(missing),
-        if (length(missing) == 1L) "day" else "days"
-      ), call. = FALSE)
-    }
-    message(sprintf("%d %s with a missing load counted as load 0.",
-                    length(missing),
-                    if (length(missing) == 1L) "day" else "days"))
-    load[missing] <- 0
-  }
+  load <- filled_load(x, missing_load)
 
   n <- nrow(x)
   fitness <- numeric(n)
@@ -221,6 +206,28 @@ print.banister_sim <- function(x, n = 10, ...) {
 }
 
 # Internal helpers --------------------------------------------------------------
+
+# The loads of `x` with missing loads handled as `missing_load` says (D-016):
+# an error naming the first missing day, or load 0 with a message.
+filled_load <- function(x, missing_load) {
+  load <- x$load
+  missing <- which(is.na(load))
+  if (length(missing) > 0L) {
+    if (missing_load == "error") {
+      first <- missing[1L]
+      stop(sprintf(
+        "The load of athlete %s on %s is missing (%d %s with a missing load in total). Missing loads are not filled silently. To count them as load 0, use missing_load = \"zero\".",
+        x$athlete[first], iso_date(x$date[first]), length(missing),
+        if (length(missing) == 1L) "day" else "days"
+      ), call. = FALSE)
+    }
+    message(sprintf("%d %s with a missing load counted as load 0.",
+                    length(missing),
+                    if (length(missing) == 1L) "day" else "days"))
+    load[missing] <- 0
+  }
+  load
+}
 
 # Exponential filter of M-01 in recursive form (A-004), starting from
 # `initial` on day 0. Under "exclude" the load of day 0 is 0.

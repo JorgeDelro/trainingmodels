@@ -510,7 +510,7 @@ The published monotony is truncated, not rounded (discrepancy log, #17).
 ## M-13 Parameter estimation by two-level least squares
 
 **Status:** `verified` · implemented in 0.0.6
-**Author approval:** pending
+**Author approval:** approved 2026-12-01
 
 **Source:** Busso & Chalencon (2023), Methods and Supplemental Digital
 Content 2 (R script). For fixed rate constants, baseline and gains are
@@ -540,8 +540,11 @@ $\mathrm{RMSE} = \sqrt{\mathrm{RSS}/n}$.
 **Package choices that differ from the source**
 
 - Grid plus refinement instead of one starting point (A-014): a full grid of
-  whole days within the ranges, with $\tau_2 + 1 \le \tau_1$, then a bounded
-  local refinement within half a day of the best grid point.
+  whole days within the ranges, with $\tau_2 + 1 \le \tau_1$, then a local
+  refinement from the best grid point: Nelder-Mead over the whole search
+  region for the two-component model (restarted once), a one-dimensional
+  search within one day of the best grid value for the fitness-only model.
+  The better of the grid and refined solutions is kept.
 - Default ranges (D-036): $\tau_1 \in [10, 100]$ and $\tau_2 \in [1, 30]$
   days. The source used rate constants in $[0.01, 0.07]$ and $[0.06, 1]$,
   that is $\tau_1$ from 14.3 to 100 days and $\tau_2$ from 1 to 16.7 days.

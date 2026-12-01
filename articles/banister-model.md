@@ -5,9 +5,9 @@
 library(trainingmodels)
 ```
 
-This version of the package simulates the Banister impulse-response
-model from parameters given by the user. It does not estimate parameters
-from data.
+This article simulates the Banister impulse-response model from
+parameters given by the user. Estimating the parameters from data is the
+subject of the article “Fitting the Banister model”.
 
 ## Theory
 
@@ -258,8 +258,9 @@ session_response(k1 = 0.18258, tau1 = 35.821, k2 = 0.23016, tau2 = 21.340)
   time, and the initial state is assumed.
 - The two timing conventions give different numbers; gains obtained
   under one are not comparable with the other.
-- This version only simulates: it does not estimate parameters from
-  data.
+- This article only simulates. The limitations of estimating the
+  parameters from data are discussed in the article “Fitting the
+  Banister model”.
 
 ## References
 

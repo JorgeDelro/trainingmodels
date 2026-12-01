@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">trainingmodels</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.5</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.6</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -31,9 +31,18 @@
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Changelog</h1>
-      <small>Source: <a href="https://github.com/JorgeDelro/trainingmodels/blob/v0.0.5/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
+      <small>Source: <a href="https://github.com/JorgeDelro/trainingmodels/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.6" id="trainingmodels-006">trainingmodels 0.0.6<a class="anchor" aria-label="anchor" href="#trainingmodels-006"></a></h2>
+<ul><li>New <code><a href="../reference/fit_banister.html">fit_banister()</a></code> estimates the parameters of the Banister model (two-component or fitness-only) from a <code>daily_load</code> with performance tests, by two-level least squares (MODELS.md, M-13; Busso &amp; Chalencon 2023): baseline and gains by linear regression for fixed time constants, and the time constants by a deterministic search, a grid of whole days followed by a local refinement (DECISIONS.md, A-014). The user must say whether higher performance is better (D-029).</li>
+<li>Time constants are searched within tau1 in [10, 100] and tau2 in [1, 30] days by default, with tau2 + 1 &lt;= tau1; the ranges can be changed and are always printed (D-036). Gains are not constrained to be positive (D-037). A fit needs at least 6 tests (4 for fitness-only), and a note is given below 15 (D-038). A fit is refused when all tests have the same value.</li>
+<li>Every fit reports its RSS, R2 and RMSE next to the other Banister model, a straight line on the day number and the mean (D-027). The print method follows D-039 and states that this version does not quantify uncertainty. <code><a href="https://rdrr.io/r/stats/fitted.values.html" class="external-link">fitted()</a></code> and <code><a href="https://rdrr.io/r/stats/residuals.html" class="external-link">residuals()</a></code> return the values on the test days.</li>
+<li>New article “Fitting the Banister model”: the method, fits of both example datasets compared with their true parameters, and limitations.</li>
+<li>
+<code>stats</code> is now an imported package (base R).</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.5" id="trainingmodels-005">trainingmodels 0.0.5<a class="anchor" aria-label="anchor" href="#trainingmodels-005"></a></h2>
 <ul><li>Two simulated example datasets, labelled as simulated (DECISIONS.md, D-030, D-032 to D-035): <code>swimmer_two_seasons</code>, one swimmer over 61 weeks with 106 tests, modelled on the design of Busso &amp; Chalencon (2023), and <code>cyclist_few_tests</code>, one cyclist over 166 days with 9 tests, modelled on the example of Clarke &amp; Skiba (2013). Each has one row per day with <code>date</code>, <code>rpe</code>, <code>duration</code>, <code>load</code> (session RPE x minutes) and <code>performance</code>, and stores the true parameters, the noise SD and the seed in the attribute <code>"truth"</code>. The scripts that generate them are in <code>data-raw/</code> in the source repository.</li>

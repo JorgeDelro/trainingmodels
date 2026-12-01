@@ -41,6 +41,19 @@ response to a single session and to constant daily training.
   [`time_constant()`](https://jorgedelro.github.io/trainingmodels/reference/half_life.md)
   : Convert between time constants and half-lives
 
+## Fitting
+
+Estimation of the Banister model from data by two-level least squares,
+with comparators.
+
+- [`fit_banister()`](https://jorgedelro.github.io/trainingmodels/reference/fit_banister.md)
+  : Fit the Banister impulse-response model
+- [`print(`*`<banister_fit>`*`)`](https://jorgedelro.github.io/trainingmodels/reference/print.banister_fit.md)
+  : Print a Banister model fit
+- [`fitted(`*`<banister_fit>`*`)`](https://jorgedelro.github.io/trainingmodels/reference/fitted.banister_fit.md)
+  [`residuals(`*`<banister_fit>`*`)`](https://jorgedelro.github.io/trainingmodels/reference/fitted.banister_fit.md)
+  : Fitted values and residuals of a Banister model fit
+
 ## Example data
 
 Simulated datasets modelled on published designs: frequent tests

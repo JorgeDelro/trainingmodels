@@ -2,8 +2,9 @@
 
 Computes fitness, fatigue and predicted performance for every day of a
 daily training-load series, within each athlete, from parameters given
-by the user (MODELS.md, M-01 to M-03). Nothing is fitted: this version
-only simulates.
+by the user (MODELS.md, M-01 to M-03). Nothing is fitted: to estimate
+the parameters from data, see
+[`fit_banister()`](https://jorgedelro.github.io/trainingmodels/reference/fit_banister.md).
 
 ## Usage
 
@@ -147,6 +148,8 @@ model. *Scientific Reports*, 15, 3706.
 
 ## See also
 
+[`fit_banister()`](https://jorgedelro.github.io/trainingmodels/reference/fit_banister.md)
+to estimate the parameters from data;
 [`session_response()`](https://jorgedelro.github.io/trainingmodels/reference/session_response.md)
 for the response to a single session,
 [`constant_training()`](https://jorgedelro.github.io/trainingmodels/reference/constant_training.md)

@@ -140,9 +140,9 @@ $`g_{\mathrm{exc}}(t+1) = e^{-1/\tau}\,g_{\mathrm{inc}}(t)`$ still hold.
 
 ## M-02 Two-component impulse-response model (Banister)
 
-**Status:** `verified` · simulation implemented in 0.0.3; fit planned
-for 0.1.0 **Author approval:** approved 2026-11-24 (entry as written;
-verification status unchanged)
+**Status:** `verified` · simulation implemented in 0.0.3; fit
+implemented in 0.0.6 (M-13) **Author approval:** approved 2026-11-24
+(entry as written; verification status unchanged)
 
 ``` math
 p(t) = p_0 + k_1\,g(t) - k_2\,h(t)
@@ -535,6 +535,62 @@ Foster (1998):
 
 The published monotony is truncated, not rounded (discrepancy log,
 \#17).
+
+------------------------------------------------------------------------
+
+## M-13 Parameter estimation by two-level least squares
+
+**Status:** `verified` · implemented in 0.0.6 **Author approval:**
+approved 2026-12-01
+
+**Source:** Busso & Chalencon (2023), Methods and Supplemental Digital
+Content 2 (R script). For fixed rate constants, baseline and gains are
+obtained by ordinary linear regression of the observed performance on
+the two filtered load series; only the rate constants are searched
+numerically (the Methods text states L-BFGS-B within bounds; see
+discrepancy log, \#6), minimising the residual sum of squares over the
+test days.
+
+**Package form**, for the two-component model (M-02) and direction
+$`s = +1`$ if higher performance is better, $`s = -1`$ if lower is
+better:
+
+``` math
+p(t) = p_0 + s\,\bigl(k_1\,g(t) - k_2\,h(t)\bigr)
+```
+
+- For given $`\tau_1, \tau_2`$: regress $`y`$ on $`[1, g, h]`$ at the
+  test days, giving the intercept $`p_0`$, $`k_1 = s \times`$
+  (coefficient of $`g`$) and $`k_2 = -s \times`$ (coefficient of $`h`$).
+- Choose $`\tau_1, \tau_2`$ minimising the residual sum of squares
+  (RSS).
+
+Fitness-only model (M-03): regress $`y`$ on $`[1, g]`$;
+$`k_1 = s \times`$ (coefficient of $`g`$); search $`\tau_1`$ only.
+
+Fit quality on the $`n`$ test days: RSS;
+$`R^2 = 1 - \mathrm{RSS}/\mathrm{TSS}`$;
+$`\mathrm{RMSE} = \sqrt{\mathrm{RSS}/n}`$.
+
+**Package choices that differ from the source**
+
+- Grid plus refinement instead of one starting point (A-014): a full
+  grid of whole days within the ranges, with $`\tau_2 + 1 \le \tau_1`$,
+  then a local refinement from the best grid point: Nelder-Mead over the
+  whole search region for the two-component model (restarted once), a
+  one-dimensional search within one day of the best grid value for the
+  fitness-only model. The better of the grid and refined solutions is
+  kept.
+- Default ranges (D-036): $`\tau_1 \in [10, 100]`$ and
+  $`\tau_2 \in [1, 30]`$ days. The source used rate constants in
+  $`[0.01, 0.07]`$ and $`[0.06, 1]`$, that is $`\tau_1`$ from 14.3 to
+  100 days and $`\tau_2`$ from 1 to 16.7 days.
+- Direction handling ($`s`$ above; D-029, D-039).
+- Zero initial state (D-025).
+
+**Limitation recorded in the source** (SDC 3): a narrower bound on the
+rate constant of the positive effect gave different parameters with a
+similar fit.
 
 ------------------------------------------------------------------------
 

@@ -1,5 +1,33 @@
 # Changelog
 
+## trainingmodels 0.0.6
+
+- New
+  [`fit_banister()`](https://jorgedelro.github.io/trainingmodels/reference/fit_banister.md)
+  estimates the parameters of the Banister model (two-component or
+  fitness-only) from a `daily_load` with performance tests, by two-level
+  least squares (MODELS.md, M-13; Busso & Chalencon 2023): baseline and
+  gains by linear regression for fixed time constants, and the time
+  constants by a deterministic search, a grid of whole days followed by
+  a local refinement (DECISIONS.md, A-014). The user must say whether
+  higher performance is better (D-029).
+- Time constants are searched within tau1 in \[10, 100\] and tau2 in
+  \[1, 30\] days by default, with tau2 + 1 \<= tau1; the ranges can be
+  changed and are always printed (D-036). Gains are not constrained to
+  be positive (D-037). A fit needs at least 6 tests (4 for
+  fitness-only), and a note is given below 15 (D-038). A fit is refused
+  when all tests have the same value.
+- Every fit reports its RSS, R2 and RMSE next to the other Banister
+  model, a straight line on the day number and the mean (D-027). The
+  print method follows D-039 and states that this version does not
+  quantify uncertainty.
+  [`fitted()`](https://rdrr.io/r/stats/fitted.values.html) and
+  [`residuals()`](https://rdrr.io/r/stats/residuals.html) return the
+  values on the test days.
+- New article “Fitting the Banister model”: the method, fits of both
+  example datasets compared with their true parameters, and limitations.
+- `stats` is now an imported package (base R).
+
 ## trainingmodels 0.0.5
 
 - Two simulated example datasets, labelled as simulated (DECISIONS.md,
